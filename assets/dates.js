@@ -2,8 +2,7 @@
 // "today" comes from the viewer's local clock, because participants span time zones.
 
 const DAY = 86400000;
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
 const pad = (n) => String(n).padStart(2, '0');
 
@@ -24,9 +23,16 @@ export function diffDays(from, to) {
   return Math.round((toUTC(to) - toUTC(from)) / DAY);
 }
 
+/** '11/20': short enough for a calendar cell. */
 export function monthDay(s) {
   const d = new Date(toUTC(s));
-  return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`;
+  return `${d.getUTCMonth() + 1}/${d.getUTCDate()}`;
+}
+
+/** '11월 20일' */
+export function koDate(s) {
+  const d = new Date(toUTC(s));
+  return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일`;
 }
 
 export function weekday(s) {
@@ -50,7 +56,7 @@ export function countIn(c, checked) {
 
 /**
  * View model for the My check-ins screen.
- * Weeks are aligned to the start date (Nov 20 is a Friday, so rows run Fri to Thu).
+ * Weeks are aligned to the start date (Nov 20 is a Friday, so rows run 금 to 목).
  */
 export function buildCalendar(c, checked, today) {
   const days = diffDays(c.start_date, c.end_date) + 1;
@@ -61,7 +67,7 @@ export function buildCalendar(c, checked, today) {
     const isToday = date === today;
     const future = date > today;
     const label = date === c.start_date || date.endsWith('-01') ? monthDay(date) : String(Number(date.slice(8)));
-    return { date, label, checked: isChecked, today: isToday, future, aria: monthDay(date) + (isToday ? ', today' : '') };
+    return { date, label, checked: isChecked, today: isToday, future, aria: koDate(date) + (isToday ? ', 오늘' : '') };
   };
 
   const weeks = [];
@@ -99,7 +105,7 @@ export function progress(count, goal) {
   return {
     achieved,
     shown: Math.min(count, goal),
-    status: achieved ? (extra > 0 ? `${goal} + ${extra} bonus` : 'You did it!') : `${goal - count} to go`,
+    status: achieved ? (extra > 0 ? `${goal}번 + 보너스 ${extra}번` : '목표를 해냈어요!') : `${goal - count}번 남았어요`,
     boardText: achieved ? (extra > 0 ? `${goal} +${extra}` : `${goal} ✓`) : `${count}/${goal}`,
   };
 }

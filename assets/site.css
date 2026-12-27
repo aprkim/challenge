@@ -1,14 +1,14 @@
 /* Shared look for the community pages (hub, notify, unsubscribe). Tokens match aprkim.com. */
 :root {
   --bg: #ffffff; --ink: #1e2638; --muted: #5b6372; --line: #e6e6e6; --accent: #6b5a90; --soft: #f5f5f4;
-  --on-accent: #ffffff; --error: #b3261e; --radius: 14px;
+  --accent-soft: #f0edf6; --on-accent: #ffffff; --error: #b3261e; --radius: 14px;
   --font: Inter, 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', system-ui, sans-serif;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #111111; --ink: #f2f2f2; --muted: #9a9a9a; --line: #262626; --accent: #b7a9da; --soft: #1a1a1a;
-    --on-accent: #111111; --error: #f2b8b5;
+    --accent-soft: #262231; --on-accent: #111111; --error: #f2b8b5;
     color-scheme: dark;
   }
 }
@@ -28,6 +28,7 @@ a { color: var(--accent); }
 }
 .site-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 22px 0 16px; border-bottom: 1px solid var(--line); }
 .site-header a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+#app { flex: 1; display: flex; flex-direction: column; }
 .wordmark { font-size: 16px; font-weight: 600; letter-spacing: -.01em; color: var(--ink); }
 .site-name { font-size: 15px; font-weight: 600; color: var(--accent); }
 main { flex: 1; padding: 36px 0 48px; }
@@ -72,6 +73,7 @@ input[type=email]:focus { outline: none; border-color: var(--accent); }
 }
 .btn:disabled { opacity: .55; cursor: default; }
 .btn-ghost { background: transparent; color: var(--accent); border: 1.5px solid var(--line); }
+.btn-ink, .btn-ink:disabled { background: var(--ink); color: var(--bg); }
 .error { margin: 12px 0 0; font-size: 14.5px; color: var(--error); }
 .done h2 { margin: 0; font-size: 21px; }
 .done p { margin: 8px 0 0; color: var(--muted); }
@@ -91,6 +93,13 @@ input[type=email]:focus { outline: none; border-color: var(--accent); }
 .subs li.off .email { text-decoration: line-through; color: var(--muted); font-weight: 400; }
 .uid { margin: 12px 0 0; font-family: ui-monospace, Menlo, monospace; font-size: 14px; word-break: break-all; user-select: all; -webkit-user-select: all; }
 
+/* Chips and pills: category in light purple, status in neutral grey. */
+.chips { display: flex; align-items: center; gap: 8px; }
+.chips.spread { justify-content: space-between; }
+.chip { display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 999px; background: var(--accent-soft); font-size: 13px; font-weight: 600; color: var(--accent); }
+.chip-grey { background: var(--soft); color: var(--muted); }
+.season-note { font-size: 13.5px; font-weight: 600; color: var(--accent); }
+
 /* / (hub) */
 .hero h1 { font-size: 40px; letter-spacing: -.03em; }
 .hero .lead { font-size: 18px; }
@@ -98,12 +107,42 @@ input[type=email]:focus { outline: none; border-color: var(--accent); }
 .block h2 { margin: 0 0 12px; font-size: 15px; font-weight: 600; color: var(--muted); }
 .season { display: block; padding: 18px 18px 20px; margin-top: 10px; border: 1.5px solid var(--line); border-radius: var(--radius); color: var(--ink); text-decoration: none; }
 .season-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.chip { display: inline-block; padding: 3px 11px; border-radius: 999px; background: var(--soft); font-size: 13px; font-weight: 600; color: var(--accent); }
-.season-note { font-size: 13.5px; color: var(--muted); }
-.season-title { display: block; margin-top: 10px; font-size: 21px; line-height: 1.3; letter-spacing: -.01em; }
+.season .season-note { color: var(--muted); font-weight: 500; }
+.season.is-live .season-note { color: var(--accent); font-weight: 600; }
+.season-title { display: block; margin-top: 12px; font-size: 21px; line-height: 1.3; letter-spacing: -.01em; }
 .season-meta { display: block; margin-top: 4px; font-size: 14.5px; color: var(--muted); }
-.season-cta { margin-top: 16px; }
+.season-cta { display: block; margin-top: 12px; font-size: 14.5px; font-weight: 600; color: var(--accent); }
 .season.is-live { border-color: var(--accent); }
+/* min-height fits the count line plus the second line wrapped to two, so loading the count never shifts the page */
+.together { display: flex; align-items: center; gap: 12px; min-height: 88px; margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--soft); }
+.avatars { display: flex; flex: none; padding-left: 8px; }
+.avatars:empty { display: none; }
+.avatar { width: 30px; height: 30px; margin-left: -8px; border-radius: 50%; border: 2px solid var(--soft); display: grid; place-items: center; font-size: 12.5px; font-weight: 700; color: #fff; }
+.avatar:nth-child(5n+1) { background: #6b5a90; }
+.avatar:nth-child(5n+2) { background: #8f80b3; }
+.avatar:nth-child(5n+3) { background: #1e2638; }
+.avatar:nth-child(5n+4) { background: #a79bc6; }
+.avatar:nth-child(5n+5) { background: #5b6372; }
+.together-text { display: flex; flex-direction: column; min-width: 0; font-size: 14px; line-height: 1.4; color: var(--muted); }
+.together-text b { font-size: 15px; color: var(--ink); }
 .card h2 { margin: 0; font-size: 19px; color: var(--ink); }
 .card p { margin: 6px 0 0; font-size: 15px; color: var(--muted); }
-.season-where { display: block; margin-top: 12px; font-size: 14.5px; color: var(--muted); }
+
+/* Inline signup form (hub card, ended screen) */
+.nform { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
+.nform .btn { margin-top: 0; }
+.toggles { display: flex; gap: 8px; }
+.toggle { position: relative; }
+.toggle input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.toggle span { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 18px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--bg); font-size: 15px; font-weight: 600; color: var(--muted); }
+.toggle span::before { content: ''; width: 14px; height: 14px; flex: none; background: currentColor; opacity: 0; -webkit-mask: var(--check) center / contain no-repeat; mask: var(--check) center / contain no-repeat;
+  --check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E"); }
+.toggle input:checked + span { border-color: var(--accent); color: var(--accent); }
+.toggle input:checked + span::before { opacity: 1; }
+.toggle input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 3px; }
+.nform input[type=email] { border-radius: 999px; padding: 12px 20px; }
+.consent-note { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); text-align: center; }
+.nform .error { margin: 0; }
+.form-done { display: flex; flex-direction: column; gap: 2px; margin-top: 14px; padding: 14px 16px; border-radius: 12px; background: var(--bg); border: 1.5px solid var(--line); font-size: 15px; color: var(--muted); }
+.form-done b { color: var(--ink); }
+.text-link { display: flex; align-items: center; justify-content: center; min-height: 48px; font-size: 15px; font-weight: 600; color: var(--accent); }

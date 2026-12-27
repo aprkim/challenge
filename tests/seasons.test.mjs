@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { groupSeasons, koDate, koRange, lastDay, seasonNote, seasonState } from '../assets/seasons.js';
+import { groupSeasons, koDate, koMeta, koRange, lastDay, seasonNote, seasonState, seasonWeeks } from '../assets/seasons.js';
 
 const s3 = { category: 'exercise', slug: '3', start_date: '2026-11-20', end_date: '2026-12-31', bonus_date: '2027-01-01' };
 const plain = { category: 'english', slug: '1', start_date: '2027-02-01', end_date: '2027-02-28' };
@@ -18,12 +18,14 @@ test('state comes from dates: upcoming, live through the bonus day, then ended',
 test('Korean dates and status notes', () => {
   assert.equal(koDate('2026-11-20'), '11월 20일');
   assert.equal(koRange(s3), '11월 20일 ~ 12월 31일');
+  assert.equal(koMeta({ ...s3, weekly_target: 4, goal: 24 }), '11월 20일 ~ 12월 31일 · 주 4회 · 목표 24회');
+  assert.equal(seasonWeeks(s3), 6);
   assert.equal(seasonNote(s3, '2026-11-19'), '내일 시작해요');
   assert.equal(seasonNote(s3, '2026-11-10'), '10일 뒤에 시작해요');
   assert.equal(seasonNote(s3, '2026-12-27'), '4일 남았어요');
   assert.equal(seasonNote(s3, '2026-12-31'), '오늘이 마지막 날이에요');
   assert.equal(seasonNote(s3, '2027-01-01'), '보너스 데이예요');
-  assert.equal(seasonNote(s3, '2027-01-02'), '끝난 챌린지예요');
+  assert.equal(seasonNote(s3, '2027-01-02'), '종료');
 });
 
 test('grouping hides hidden seasons and sorts each group', () => {

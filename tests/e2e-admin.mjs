@@ -110,8 +110,10 @@ try {
   const pub = await ctx.newPage();
   await pub.goto(BASE + '/notify/');
   const code = await pub.evaluate(async (SDK) => {
-    const { getFirestore, getDocs, collection } = await import(`${SDK}/firebase-firestore.js`);
-    return getDocs(collection(getFirestore(), 'subscribers')).then(() => 'ALLOWED', (e) => e.code);
+    const { getDocs, collection } = await import(`${SDK}/firebase-firestore.js`);
+    const { db, ready } = await import('/assets/firebase.js');
+    await ready();
+    return getDocs(collection(db, 'subscribers')).then(() => 'ALLOWED', (e) => e.code);
   }, SDK);
   assert.equal(code, 'permission-denied');
   step('with the owner signed in on /admin/, the public pages in the same browser still cannot read');

@@ -61,3 +61,13 @@ Unit tests for the calendar logic and the page files.
 npm run e2e
 ```
 `npm run e2e:notify` does the same for `/notify/` and `/unsubscribe/`. Both run two emulated phones against the Firebase emulators, using the real SDK and `firestore.rules`. Needs `firebase-tools` and Playwright. The emulators use a `demo-` project, so tests never touch production. If gstatic.com is blocked, set `FIREBASE_SDK_DIR` to `node_modules/firebase` from `firebase@10.12.5`.
+
+## Building pages
+
+Run `npm run build` after changing any page, anything in `assets/`, or `challenges.json`, and commit the result.
+
+- It fills each page's `<head>` (title, description, link-preview tags) and adds a version to asset URLs, so a deploy shows up at once instead of after the 4-hour asset cache.
+- It writes a real file for every category and season (`/exercise/`, `/exercise/3/`), so those URLs answer 200. Unknown paths still get `404.html`.
+- The site address is read from `SITE_URL` if set, otherwise from the `CNAME` file. It is not written anywhere else.
+- `npm test` fails if the built pages are stale.
+- `node scripts/make-og.mjs` redraws the link-preview image `assets/og.png`.

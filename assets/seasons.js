@@ -1,6 +1,8 @@
 // Season helpers shared by the community pages. A season's state always comes from its
 // dates and the viewer's local day; it is never stored.
-import { diffDays } from './dates.js';
+import { diffDays, koDate } from './dates.js';
+
+export { koDate };
 
 export const CATEGORY_LABELS = { exercise: '운동', english: '영어' };
 export const categoryLabel = (c) => CATEGORY_LABELS[c] || c;
@@ -15,12 +17,11 @@ export function seasonState(c, today) {
   return 'live';
 }
 
-/** '11월 20일' */
-export function koDate(s) {
-  const [, m, d] = s.split('-').map(Number);
-  return `${m}월 ${d}일`;
-}
 export const koRange = (c) => `${koDate(c.start_date)} ~ ${koDate(c.end_date)}`;
+/** '11월 20일 ~ 12월 31일 · 주 4회 · 목표 24회' */
+export const koMeta = (c) => `${koRange(c)} · 주 ${c.weekly_target}회 · 목표 ${c.goal}회`;
+/** Whole weeks the season ran, e.g. 6. */
+export const seasonWeeks = (c) => Math.max(1, Math.round((diffDays(c.start_date, c.end_date) + 1) / 7));
 
 /** Visible seasons grouped by state: live and upcoming soonest first, ended newest first. */
 export function groupSeasons(challenges, today) {
@@ -45,5 +46,5 @@ export function seasonNote(c, today) {
     if (n > 0) return `${n}일 남았어요`;
     return n === 0 ? '오늘이 마지막 날이에요' : '보너스 데이예요';
   }
-  return '끝난 챌린지예요';
+  return '종료';
 }

@@ -1,6 +1,7 @@
 import * as api from './api.js';
-import { buildCalendar, countIn, monthDay, pickCurrent, progress, todayLocal } from './dates.js';
-import { koDate, koRange, seasonState } from './seasons.js';
+import { buildCalendar, countIn, pickCurrent, progress, todayLocal } from './dates.js';
+import { categoryLabel, koDate, koMeta, koRange, seasonNote, seasonState, seasonWeeks } from './seasons.js';
+import { mountNotifyForm, savedSignup, doneText } from './notify-form.js';
 
 const app = document.getElementById('app');
 const toastEl = document.getElementById('toast');
@@ -11,20 +12,19 @@ const state = {
   category: '',
   challenge: null,
   other: null, // another season in this category that is running or coming up, shown on the ended screen
-  key: '', // Firestore key, e.g. 'exercise-03'
+  key: '', // Firestore key, e.g. 'exercise-3'
   participants: [], // [{ id, name, dates: Set }], live from Firestore
   meId: null,
   picked: null, // participant id selected on Welcome
   joining: false,
   joinError: '',
+  notified: null, // categories just signed up for on the ended screen
 };
 
 // ---------- helpers ----------
 
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-
-const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 const storageKey = () => `challenge:${state.key}:participant`;
 
@@ -52,49 +52,59 @@ function toast(msg) {
 
 const tab = () => (location.hash === '#everyone' ? 'everyone' : 'checkins');
 
-const CHECK_SVG = (size, stroke, width) =>
-  `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>`;
+const CHECK_SVG = (size, width) =>
+  `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>`;
 
 // ---------- views ----------
 
+/** Category chip, a status on the same row, the title, and the Korean date and target line. */
+function seasonHead(c, title = c.title) {
+  const today = todayLocal();
+  const ended = seasonState(c, today) === 'ended';
+  return `
+    <div class="intro">
+      <div class="chips ${ended ? '' : 'spread'}">
+        <span class="chip">${esc(categoryLabel(c.category))}</span>
+        ${ended ? '<span class="chip chip-grey">종료</span>' : `<span class="season-note">${esc(seasonNote(c, today))}</span>`}
+      </div>
+      <h1>${esc(title)}</h1>
+      <div class="meta">${esc(koMeta(c))}</div>
+    </div>`;
+}
+
 function viewState() {
-  if (state.view === 'loading') return `<div class="state"><div class="spinner" aria-label="Loading"></div></div>`;
+  if (state.view === 'loading') return `<main class="state"><div class="spinner" role="status" aria-label="불러오는 중"></div></main>`;
   if (state.view === 'notfound') {
-    return `<div class="state"><p>This challenge doesn't exist.</p><a href="/${esc(state.category || 'exercise')}">Go to the current challenge</a></div>`;
+    return `<main class="state"><p>없는 챌린지예요.</p><a class="btn btn-ghost" href="/">오늘도 했다 홈으로</a></main>`;
   }
-  return `<div class="state"><p>${esc(state.errorMsg || "Couldn't load the challenge.")}</p><button class="btn-outline" data-action="retry">Try again</button></div>`;
+  return `<main class="state"><p>${esc(state.errorMsg || '챌린지를 불러오지 못했어요.')}</p><button class="btn btn-ghost" data-action="retry">다시 시도하기</button></main>`;
 }
 
 function viewWelcome() {
   const c = state.challenge;
   const picked = state.participants.find((p) => p.id === state.picked);
   const names = state.participants
-    .map((p) => `<button type="button" class="name-btn" data-action="pick" data-id="${p.id}" aria-pressed="${p.id === state.picked}" data-focus="pick-${p.id}">${esc(p.name)}</button>`)
+    .map((p) => `<button type="button" class="name-btn" data-action="pick" data-id="${esc(p.id)}" aria-pressed="${p.id === state.picked}" data-focus="pick-${esc(p.id)}">${esc(p.name)}</button>`)
     .join('');
   return `
   <main class="page welcome">
-    <div class="intro">
-      <div class="eyebrow">${esc(c.community_label)}</div>
-      <h1>${esc(c.title)}</h1>
-      <div class="meta">${monthDay(c.start_date)} to ${monthDay(c.end_date)} · ${c.weekly_target} times a week · Goal ${c.goal}</div>
-    </div>
+    ${seasonHead(c)}
     ${state.participants.length ? `
     <div class="section">
-      <div class="section-title">Who's checking in?</div>
+      <div class="section-title">누가 체크인하나요?</div>
       <div class="names">${names}</div>
     </div>` : ''}
     <form class="join" data-action="join" novalidate>
-      <label for="newname">New here? Add your name</label>
+      <label for="newname">처음이에요? 이름을 추가하세요</label>
       <div class="join-row">
-        <input id="newname" name="name" type="text" placeholder="Your name" maxlength="20" autocomplete="off" autocapitalize="words" enterkeyhint="done" spellcheck="false">
-        <button type="submit" class="btn-outline" ${state.joining ? 'disabled' : ''}>${state.joining ? 'Joining…' : 'Join'}</button>
+        <input id="newname" name="name" type="text" placeholder="이름" maxlength="20" autocomplete="off" enterkeyhint="done" spellcheck="false">
+        <button type="submit" class="btn-ink" ${state.joining ? 'disabled' : ''}>${state.joining ? '추가하는 중…' : '참여하기'}</button>
       </div>
       ${state.joinError ? `<div class="field-error" role="alert">${esc(state.joinError)}</div>` : ''}
     </form>
-    <div class="spacer"></div>
     <div class="cta-wrap">
-      <button type="button" class="cta" data-action="continue" ${picked ? '' : 'disabled'} data-focus="continue">${picked ? `Continue as ${esc(picked.name)}` : 'Pick your name to start'}</button>
-      <div class="footnote">Checking in is optional. It's just for the fun of it.</div>
+      <button type="button" class="btn cta" data-action="continue" ${picked ? '' : 'disabled'} data-focus="continue">${picked ? `${esc(picked.name)} 님으로 계속하기` : '이름을 골라 시작하세요'}</button>
+      <div class="footnote">체크인은 선택이에요. 재미로 하는 거예요.</div>
     </div>
   </main>`;
 }
@@ -110,37 +120,40 @@ function viewEnded() {
   const finishers = people.filter((x) => x.n >= c.goal);
   const mine = people.find((x) => x.p.id === readIdentity());
   const o = state.other;
-  const today = todayLocal();
-  const q = `c=${encodeURIComponent(c.category)}&utm_source=season-end&utm_campaign=${encodeURIComponent(state.key)}`;
+  const upcoming = o && o.start_date > todayLocal();
+  const signedUp = state.notified || (savedSignup()?.categories.includes(c.category) ? savedSignup().categories : null);
   return `
-  <main class="page welcome ended">
-    <div class="intro">
-      <div class="eyebrow">${esc(c.community_label)}</div>
-      <h1>${esc(c.title)}</h1>
-      <div class="meta">${koRange(c)} · 끝난 챌린지예요</div>
-    </div>
-    <div class="summary">
-      <div class="label">다 같이 해냈어요</div>
-      <div class="total">${total}번</div>
-      <div class="sub">${people.length}명 참여 · ${finishers.length}명 목표 달성</div>
+  <main class="page ended">
+    ${seasonHead(c)}
+    <div class="result">
+      <div class="result-label">다 같이 해냈어요</div>
+      <div class="result-total"><b>${total}번</b><span>함께 한 체크인</span></div>
+      <div class="tiles">
+        <div class="tile"><b>${people.length}명</b><span>참여</span></div>
+        <div class="tile"><b>${finishers.length}명</b><span>목표 달성</span></div>
+        <div class="tile"><b>${seasonWeeks(c)}주</b><span>같이 한 기간</span></div>
+      </div>
     </div>
     ${mine ? `<div class="mine"><b>${esc(mine.p.name)}</b>님은 ${mine.n}번 했어요.${mine.n >= c.goal ? ' 목표 달성!' : ''}</div>` : ''}
+    ${finishers.length ? `
     <div class="section">
       <div class="section-title">목표 ${c.goal}번을 달성한 사람들</div>
-      ${finishers.length
-        ? `<ul class="finishers">${finishers.map((x) => `<li>${esc(x.p.name)}</li>`).join('')}</ul>`
-        : '<div class="footnote left">이번에는 목표를 달성한 사람이 없어요.</div>'}
-    </div>
-    ${o ? `
-    <div class="section">
-      <div class="section-title">${o.start_date > today ? '다음 시즌' : '지금 진행 중인 시즌'}</div>
-      <div class="next"><b>${esc(o.title)}</b><span>${o.start_date > today ? `${koDate(o.start_date)}에 시작해요` : koRange(o)}</span></div>
+      <ul class="finishers">${finishers.map((x) => `<li>${esc(x.p.name)}</li>`).join('')}</ul>
     </div>` : ''}
-    <div class="notify">
-      <div class="section-title">다음 챌린지 알림 받기</div>
-      <div class="footnote left">챌린지 열릴 때만 메일을 보내요.</div>
-      <a class="cta" href="/notify/?${q}">알림 받기</a>
+    <div class="next-card">
+      ${o ? `<div class="next-label">${upcoming ? '다음 시즌' : '지금 진행 중인 시즌'}</div>` : ''}
+      <h2>${o ? esc(o.title) : '다음 챌린지, 열리면 알려드릴게요.'}</h2>
+      ${o ? `<div class="next-date">${upcoming ? `${koDate(o.start_date)}에 시작해요` : esc(koRange(o))}</div>` : ''}
+      <p class="next-note">챌린지 열릴 때만 메일을 보내요.</p>
+      ${signedUp ? `<div class="form-done" role="status"><b>신청됐어요.</b><span>${esc(doneText(signedUp))}</span></div>` : `
+      <form class="nform" data-notify novalidate>
+        <input name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="you@example.com" aria-label="이메일" enterkeyhint="done" data-keep="ended-email" data-focus="ended-email">
+        <button type="submit" class="btn">알림 받기</button>
+        <p class="consent-note">알림 받기를 누르면 챌린지 소식 이메일 수신에 동의합니다.</p>
+        <p class="error" data-error role="alert" hidden></p>
+      </form>`}
     </div>
+    <a class="text-link" href="/">다른 챌린지 보기</a>
   </main>`;
 }
 
@@ -149,7 +162,7 @@ function dayButton(cell, extraClass = '') {
     .filter(Boolean).join(' ');
   return `<button type="button" class="${cls}" data-action="toggle" data-date="${cell.date}" data-focus="d-${cell.date}"
     aria-label="${esc(cell.aria)}" aria-pressed="${cell.checked}" ${cell.future ? 'disabled' : ''}>
-    <span class="num">${esc(cell.label)}</span>${cell.checked ? CHECK_SVG(15, '#FFFFFF', 3) : ''}</button>`;
+    <span class="num">${esc(cell.label)}</span>${cell.checked ? CHECK_SVG(15, 3) : ''}</button>`;
 }
 
 function viewCheckins() {
@@ -163,17 +176,17 @@ function viewCheckins() {
   return `
     <div class="progress-card ${cal.achieved ? 'done' : ''}">
       <div class="ring">
-        <svg width="96" height="96" viewBox="0 0 96 96" role="img" aria-label="${cal.count} of ${c.goal} workouts">
-          <circle cx="48" cy="48" r="40" fill="none" stroke="#E6E4E9" stroke-width="9"></circle>
-          <circle class="bar" cx="48" cy="48" r="40" fill="none" stroke="${cal.achieved ? '#7E9A86' : '#6E6188'}" stroke-width="9"
+        <svg width="96" height="96" viewBox="0 0 96 96" role="img" aria-label="목표 ${c.goal}번 중 ${cal.count}번">
+          <circle class="ring-track" cx="48" cy="48" r="40" fill="none" stroke-width="9"></circle>
+          <circle class="bar" cx="48" cy="48" r="40" fill="none" stroke-width="9"
             stroke-linecap="round" stroke-dasharray="${filled.toFixed(1)} ${C.toFixed(1)}" stroke-opacity="${cal.count ? 1 : 0}" transform="rotate(-90 48 48)"></circle>
         </svg>
-        <div class="center"><div class="big">${cal.shown}</div><div class="of">of ${c.goal}</div></div>
+        <div class="center"><div class="big">${cal.shown}</div><div class="of">목표 ${c.goal}</div></div>
       </div>
       <div class="progress-info">
-        ${cal.achieved ? `<div class="pill">${CHECK_SVG(13, '#2F4636', 2.5)}Goal reached</div>` : ''}
+        ${cal.achieved ? `<div class="pill">${CHECK_SVG(13, 2.5)}목표 달성</div>` : ''}
         <div class="status">${esc(cal.status)}</div>
-        <div class="week">This week ${cal.weekCount}/${c.weekly_target}</div>
+        <div class="week">이번 주 ${cal.weekCount}/${c.weekly_target}</div>
       </div>
     </div>
     <div class="calendar">
@@ -182,7 +195,7 @@ function viewCheckins() {
       ${cal.bonus ? `
       <div class="bonus-row">
         ${dayButton(cal.bonus)}
-        <div class="bonus-note">Bonus day · catch up and start the new year</div>
+        <div class="bonus-note">보너스 데이 · 못 채운 날을 채우고 새해를 시작해요</div>
       </div>` : ''}
     </div>`;
 }
@@ -205,19 +218,19 @@ function viewEveryone() {
       <div class="row ${isMe ? 'me' : ''}">
         <div class="row-top">
           <div class="rank">${rank}</div>
-          <div class="row-name"><div class="n">${esc(x.p.name)}</div>${isMe ? '<div class="badge">Me</div>' : ''}</div>
+          <div class="row-name"><div class="n">${esc(x.p.name)}</div>${isMe ? '<div class="badge">나</div>' : ''}</div>
           <div class="count ${pr.achieved ? 'done' : ''}">${esc(pr.boardText)}</div>
         </div>
-        <div class="track"><div class="fill ${pr.achieved ? 'done' : ''}" style="width:${pct.toFixed(1)}%"></div></div>
+        <div class="track"><div class="fill" style="width:${pct.toFixed(1)}%"></div></div>
       </div>`;
   });
   return `
-    <div class="summary">
-      <div class="label">Together we've done</div>
-      <div class="total">${plural(total, 'workout', 'workouts')}</div>
-      <div class="sub">${plural(people.length, 'person', 'people')} · ${done} reached the goal</div>
+    <div class="result compact">
+      <div class="result-label">다 같이 하고 있어요</div>
+      <div class="result-total"><b>${total}번</b><span>함께 한 체크인</span></div>
+      <div class="result-sub">${people.length}명 참여 · ${done}명 목표 달성</div>
     </div>
-    <div class="rows">${rows.join('') || '<div class="empty">No one has joined yet.</div>'}</div>`;
+    <div class="rows">${rows.join('') || '<div class="empty">아직 참여한 사람이 없어요.</div>'}</div>`;
 }
 
 function viewApp() {
@@ -226,30 +239,31 @@ function viewApp() {
   const p = me();
   const header = t === 'checkins'
     ? `<div class="head">
-        <div class="titles"><div class="eyebrow">${esc(c.community_label)}</div><h1>${esc(c.title)}</h1></div>
-        <button type="button" class="who" data-action="logout"><span class="who-name">${esc(p.name)}</span><span class="who-sub">Not you?</span></button>
+        <div class="titles"><div class="chips"><span class="chip">${esc(categoryLabel(c.category))}</span></div><h1>${esc(c.title)}</h1></div>
+        <button type="button" class="who" data-action="logout"><span class="who-name">${esc(p.name)}</span><span class="who-sub">이름 바꾸기</span></button>
       </div>`
-    : `<div class="head"><div class="titles"><div class="eyebrow">${esc(c.community_label)}</div><h1>Everyone</h1></div></div>`;
+    : `<div class="head"><div class="titles"><div class="chips"><span class="chip">${esc(categoryLabel(c.category))}</span></div><h1>모두의 기록</h1></div></div>`;
   return `
   <main class="page tab">
     ${header}
     ${t === 'checkins' ? viewCheckins() : viewEveryone()}
   </main>
-  <nav class="nav" aria-label="Sections"><div class="nav-inner">
+  <nav class="nav" aria-label="화면"><div class="nav-inner">
     <a class="nav-item" href="#checkins" ${t === 'checkins' ? 'aria-current="page"' : ''}>
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"></rect><path d="M16 2v4M8 2v4M3 10h18M9 15l2 2 4-4"></path></svg>
-      My check-ins
+      내 체크인
     </a>
     <a class="nav-item" href="#everyone" ${t === 'everyone' ? 'aria-current="page"' : ''}>
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c.8-3.4 3.4-5.5 6.5-5.5s5.7 2.1 6.5 5.5"></path><circle cx="17" cy="9" r="2.5"></circle><path d="M17 14.5c2.3.2 4 1.8 4.5 4.5"></path></svg>
-      Everyone
+      모두
     </a>
   </div></nav>`;
 }
 
 function render() {
   const focusKey = document.activeElement?.dataset?.focus;
-  const draft = document.getElementById('newname')?.value;
+  // Text someone is typing survives a re-render (the list is live, so renders can happen any time).
+  const drafts = new Map([...app.querySelectorAll('#newname, [data-keep]')].map((el) => [el.id || el.dataset.keep, el.value]));
   // A season that ends while the page is open (or was left open overnight) flips to results.
   if (state.challenge && (state.view === 'welcome' || state.view === 'app') && seasonState(state.challenge, todayLocal()) === 'ended') {
     state.view = 'ended';
@@ -259,8 +273,20 @@ function render() {
   else if (state.view === 'ended') app.innerHTML = viewEnded();
   else if (state.view === 'app') app.innerHTML = viewApp();
   else app.innerHTML = viewState();
-  const input = document.getElementById('newname');
-  if (input && draft) input.value = draft;
+  document.body.classList.toggle('has-nav', state.view === 'app');
+  for (const el of app.querySelectorAll('#newname, [data-keep]')) {
+    const v = drafts.get(el.id || el.dataset.keep);
+    if (v) el.value = v;
+  }
+  const form = app.querySelector('form[data-notify]');
+  if (form) {
+    const c = state.challenge;
+    mountNotifyForm(form, {
+      categories: [c.category],
+      utm: { utm_source: 'season-end', utm_campaign: state.key },
+      onDone: (categories) => { state.notified = categories; render(); },
+    });
+  }
   if (focusKey) app.querySelector(`[data-focus="${focusKey}"]`)?.focus({ preventScroll: true });
 }
 
@@ -289,7 +315,7 @@ async function join(form) {
   const name = input.value.replace(/\s+/g, ' ').trim();
   if (!name) { input.focus(); return; }
   if (api.invalidName(name)) {
-    state.joinError = "That name can't be used. Try another.";
+    state.joinError = '쓸 수 없는 이름이에요. 다른 이름으로 해 주세요.';
     render();
     return;
   }
@@ -309,7 +335,7 @@ async function join(form) {
     state.picked = p.id;
     document.getElementById('newname').value = '';
   } catch {
-    state.joinError = "Couldn't add your name. Check your connection and try again.";
+    state.joinError = '이름을 추가하지 못했어요. 연결을 확인하고 다시 시도해 주세요.';
   } finally {
     state.joining = false;
     render();
@@ -323,7 +349,7 @@ async function join(form) {
 function toggle(date) {
   const want = !myDates().has(date);
   api.setCheckin(state.key, state.meId, date, want).catch(() => {
-    toast("Couldn't save. Check your connection and try again.");
+    toast('저장하지 못했어요. 연결을 확인하고 다시 시도해 주세요.');
   });
 }
 
@@ -365,12 +391,12 @@ async function boot() {
     if (!slug) {
       const current = pickCurrent(all, todayLocal());
       if (!current) { state.view = 'notfound'; render(); return; }
-      location.replace(`/${category}/${current.slug}`);
+      location.replace(`/${category}/${current.slug}/`);
       return;
     }
     // Numbers are canonical without leading zeros: /exercise/03 and /exercise/003 → /exercise/3
     if (/^0+\d+$/.test(slug)) {
-      location.replace(`/${category}/${Number(slug)}${location.hash}`);
+      location.replace(`/${category}/${Number(slug)}/${location.hash}`);
       return;
     }
     const challenge = all.find((c) => c.slug === slug);
@@ -381,15 +407,15 @@ async function boot() {
       .sort((a, b) => (a.start_date < b.start_date ? -1 : 1));
     state.other = others[0] || null;
     state.key = api.challengeKey(challenge);
-    document.title = challenge.title;
+    document.title = `${challenge.title} · 오늘도 했다`;
     unsubscribe = await api.subscribe(state.key, onParticipants, () => {
       state.view = 'error';
-      state.errorMsg = "Couldn't load the challenge. Check your connection.";
+      state.errorMsg = '챌린지를 불러오지 못했어요. 연결을 확인해 주세요.';
       render();
     });
   } catch {
     state.view = 'error';
-    state.errorMsg = "Couldn't load the challenge. Check your connection.";
+    state.errorMsg = '챌린지를 불러오지 못했어요. 연결을 확인해 주세요.';
     render();
   }
 }

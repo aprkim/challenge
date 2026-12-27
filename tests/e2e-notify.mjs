@@ -107,8 +107,9 @@ try {
 
   // Rules: the site can't read, list, edit or forge rows.
   const denied = await p.evaluate(async ({ SDK, token }) => {
-    const { getFirestore, doc, getDoc, getDocs, collection, setDoc, updateDoc, deleteDoc, serverTimestamp } = await import(SDK);
-    const db = getFirestore();
+    const { doc, getDoc, getDocs, collection, setDoc, updateDoc, deleteDoc, serverTimestamp } = await import(SDK);
+    const { db, ready } = await import('/assets/firebase.js'); // the page loads Firebase only on submit
+    await ready();
     const good = { email: 'x@example.com', categories: ['exercise'], source: { page: '/notify/' }, consentAt: serverTimestamp(), unsubscribed: false };
     const id = () => [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
     const tries = {

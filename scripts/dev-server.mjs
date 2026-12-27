@@ -11,7 +11,7 @@ const root = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 const port = Number(process.env.PORT || 8080);
 const types = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
-  '.svg': 'image/svg+xml', '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json; charset=utf-8',
 };
 
 async function isFile(p) {
@@ -37,10 +37,10 @@ createServer(async (req, res) => {
     const { addDays, todayLocal } = await import('../assets/dates.js');
     const t = todayLocal();
     list.push({ category: 'test', slug: 't1', community_label: '오늘도 했다', title: '테스트 챌린지',
-      start_date: addDays(t, -25), end_date: addDays(t, 16), bonus_date: addDays(t, 17), goal: 24, weekly_target: 4 });
+      start_date: addDays(t, -25), end_date: addDays(t, 16), bonus_date: addDays(t, 17), goal: 24, weekly_target: 4, hidden: true });
     // And one that ended ten days ago, for the results screen.
     list.push({ category: 'test', slug: 't0', community_label: '오늘도 했다', title: '지난 테스트 챌린지',
-      start_date: addDays(t, -40), end_date: addDays(t, -10), goal: 3, weekly_target: 4 });
+      start_date: addDays(t, -40), end_date: addDays(t, -10), goal: 3, weekly_target: 4, hidden: true });
     return send(200, 'challenges.json', JSON.stringify(list));
   }
 

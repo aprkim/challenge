@@ -49,18 +49,25 @@ try {
   await p.goto(BASE + '/test/t0');
   await p.locator('.ended').waitFor();
   assert.equal(await p.textContent('h1'), '지난 테스트 챌린지');
-  assert.match(await p.textContent('.meta'), /끝난 챌린지예요$/);
-  assert.equal(await p.textContent('.summary .total'), '8번'); // 4 + 1 + 3; dates outside the season don't count
-  assert.equal(await p.textContent('.summary .sub'), '3명 참여 · 2명 목표 달성');
+  assert.deepEqual(await p.locator('.intro .chip').allTextContents(), ['test', '종료']);
+  assert.match(await p.textContent('.meta'), /^\d+월 \d+일 ~ \d+월 \d+일 · 주 4회 · 목표 3회$/);
+  assert.equal(await p.locator('.result-total').innerText().then((t) => t.replace(/\s+/g, ' ')), '8번 함께 한 체크인'); // 4 + 1 + 3; dates outside the season don't count
+  assert.deepEqual(await p.locator('.tile').allInnerTexts().then((x) => x.map((t) => t.replace(/\s+/g, ' '))), ['3명 참여', '2명 목표 달성', '4주 같이 한 기간']);
+  assert.equal(await p.textContent('.section-title'), '목표 3번을 달성한 사람들');
   assert.deepEqual(await p.locator('.finishers li').allTextContents(), ['지은', 'April']);
   assert.equal(await p.locator('.mine').count(), 0);
-  assert.equal(await p.getAttribute('.notify .cta', 'href'), '/notify/?c=test&utm_source=season-end&utm_campaign=test-t0');
-  assert.match(await p.locator('.next').innerText(), /테스트 챌린지/);
-  step('ended season shows totals, participants, goal count and finisher names, plus the notify button');
+  assert.equal(await p.locator('.next-label').count(), 0); // no other visible season
+  assert.equal(await p.textContent('.next-card h2'), '다음 챌린지, 열리면 알려드릴게요.');
+  assert.equal(await p.locator('.next-date').count(), 0);
+  assert.equal(await p.getAttribute('.text-link', 'href'), '/');
+  assert.equal(await p.getAttribute('.site-header .site-name', 'href'), '/');
+  step('ended season: 종료 pill, totals with three tiles, finisher names, one notify card, link back to the hub');
 
-  assert.equal(await p.locator('.day, #newname, .name-btn, .nav, .who, button').count(), 0);
+  assert.equal(await p.locator('.day, #newname, .name-btn, .nav, .who').count(), 0);
   assert.equal(await p.locator('.rank, .row').count(), 0);
-  step('results are read-only: no name picker, no check-in buttons, no ranking');
+  assert.equal(await p.locator('button').count(), 1); // the one purple "알림 받기"
+  assert.equal(await p.locator('.btn').count(), 1);
+  step('results are read-only: no name picker, no check-in buttons, no ranking; one purple button');
 
   await p.evaluate(() => localStorage.setItem('challenge:test-t0:participant', '민지'));
   await p.reload();
@@ -72,9 +79,14 @@ try {
   if (shots) await p.screenshot({ path: `${shots}/ended-1-results.png`, fullPage: true });
   step('a returning participant sees their own count');
 
-  await p.click('.notify .cta');
-  await p.waitForURL('**/notify/?c=test**');
-  step('the notify button opens the signup page');
+  // Inline signup field keeps what is typed when the live list re-renders the screen.
+  await p.click('.next-card .btn');
+  assert.equal(await p.textContent('.next-card [data-error]'), '이메일 주소를 확인해 주세요.');
+  await p.fill('.next-card input[name=email]', 'done@example.com');
+  await seed('test-t0', '늦은사람', '2026-01-04T00:00:00Z', []); // a live update re-renders the screen
+  await p.locator('.tile >> text=4명').waitFor();
+  assert.equal(await p.inputValue('.next-card input[name=email]'), 'done@example.com'); // typing survives it
+  step('typing in the signup field survives a live update of the results');
 
   // Season 3 flips on its own: live through the Jan 1 bonus day, results from Jan 2.
   const at = async (date) => {
@@ -90,10 +102,28 @@ try {
   const jan2 = await at('2027-01-02');
   await jan2.locator('.ended').waitFor();
   assert.equal(await jan2.textContent('h1'), '연말 6주 챌린지');
-  assert.equal(await jan2.textContent('.meta'), '11월 20일 ~ 12월 31일 · 끝난 챌린지예요');
-  assert.equal(await jan2.textContent('.summary .total'), '3번'); // the Jan 1 bonus day counts
-  assert.equal(await jan2.getAttribute('.notify .cta', 'href'), '/notify/?c=exercise&utm_source=season-end&utm_campaign=exercise-3');
+  assert.equal(await jan2.textContent('.meta'), '11월 20일 ~ 12월 31일 · 주 4회 · 목표 24회');
+  assert.deepEqual(await jan2.locator('.intro .chip').allTextContents(), ['운동', '종료']);
+  assert.equal(await jan2.textContent('.result-total b'), '3번'); // the Jan 1 bonus day counts
+  assert.equal(await jan2.locator('.tile').nth(2).innerText().then((t) => t.replace(/\s+/g, ' ')), '6주 같이 한 기간');
+  assert.equal(await jan2.locator('.section-title').count(), 0); // nobody reached 24, so no finishers section
+  assert.ok(!(await jan2.locator('main').innerText()).includes('달성한 사람이 없어요'));
   if (shots) await jan2.screenshot({ path: `${shots}/ended-2-season3-jan2.png`, fullPage: true });
+
+  // Inline signup: category preselected, tagged with where it came from.
+  await jan2.fill('.next-card input[name=email]', 'done@example.com');
+  await jan2.click('.next-card .btn');
+  await jan2.locator('.next-card .form-done').waitFor();
+  assert.match(await jan2.locator('.next-card .form-done').innerText(), /신청됐어요\.\s+운동 챌린지가 열리면 메일로 알려드릴게요\./);
+  const docs = await fetch('http://localhost:8085/v1/projects/demo-challenge/databases/(default)/documents/subscribers', { headers: { Authorization: 'Bearer owner' } }).then((r) => r.json());
+  const f = docs.documents.find((d) => d.fields.email.stringValue === 'done@example.com').fields;
+  assert.deepEqual(f.categories.arrayValue.values.map((v) => v.stringValue), ['exercise']);
+  const src = f.source.mapValue.fields;
+  assert.deepEqual([src.page.stringValue, src.utm_source.stringValue, src.utm_campaign.stringValue], ['/exercise/3', 'season-end', 'exercise-3']);
+  assert.equal(await jan2.locator('.btn').count(), 0);
+  await jan2.reload();
+  await jan2.locator('.next-card .form-done').waitFor(); // remembered on this device
+  step('inline signup on the results screen stores category 운동, utm_source=season-end and the season as campaign');
   step('season 3: check-in screen on Jan 1, results on Jan 2, with nothing stored');
 
   // Left open overnight: returning to the tab flips it without a reload.

@@ -6,13 +6,13 @@ const c = { start_date: '2026-11-20', end_date: '2026-12-31', bonus_date: '2027-
 
 test('6 Fri-Thu rows from Nov 20 to Dec 31, plus a Jan 1 bonus cell', () => {
   const cal = buildCalendar(c, new Set(), '2026-12-03');
-  assert.deepEqual(cal.weekdays, ['Fri', 'Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu']);
+  assert.deepEqual(cal.weekdays, ['금', '토', '일', '월', '화', '수', '목']);
   assert.equal(cal.weeks.length, 6);
-  assert.equal(cal.weeks[0][0].label, 'Nov 20');
+  assert.equal(cal.weeks[0][0].label, '11/20');
   assert.equal(cal.weeks[0][1].label, '21');
-  assert.equal(cal.weeks[1][4].label, 'Dec 1');
+  assert.equal(cal.weeks[1][4].label, '12/1');
   assert.equal(cal.weeks[5][6].date, '2026-12-31');
-  assert.equal(cal.bonus.label, 'Jan 1');
+  assert.equal(cal.bonus.label, '1/1');
   assert.equal(cal.bonus.future, true);
 });
 
@@ -41,9 +41,9 @@ test('count includes the bonus day and ignores dates outside the challenge', () 
 });
 
 test('status text', () => {
-  assert.equal(progress(8, 24).status, '16 to go');
-  assert.equal(progress(24, 24).status, 'You did it!');
-  assert.equal(progress(27, 24).status, '24 + 3 bonus');
+  assert.equal(progress(8, 24).status, '16번 남았어요');
+  assert.equal(progress(24, 24).status, '목표를 해냈어요!');
+  assert.equal(progress(27, 24).status, '24번 + 보너스 3번');
   assert.equal(progress(27, 24).shown, 24);
   assert.equal(progress(17, 24).boardText, '17/24');
   assert.equal(progress(24, 24).boardText, '24 ✓');

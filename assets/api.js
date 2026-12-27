@@ -7,36 +7,10 @@
 // The document id is the lowercased name, so names are unique per challenge (case-insensitive)
 // and the rules can enforce it. Check-ins are an array updated with arrayUnion/arrayRemove,
 // which are idempotent and safe across devices.
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
 import {
-  getAuth, signInAnonymously, onAuthStateChanged, connectAuthEmulator,
-} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
-import {
-  getFirestore, connectFirestoreEmulator, collection, doc, onSnapshot, runTransaction,
-  updateDoc, arrayUnion, arrayRemove, serverTimestamp,
+  collection, doc, getDocs, onSnapshot, runTransaction, updateDoc, arrayUnion, arrayRemove, serverTimestamp,
 } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
-import { FIREBASE_CONFIG, EMULATOR } from '/config.js';
-
-const app = initializeApp(FIREBASE_CONFIG);
-const auth = getAuth(app);
-const db = getFirestore(app);
-if (EMULATOR) {
-  connectAuthEmulator(auth, `http://${location.hostname}:${EMULATOR.auth}`, { disableWarnings: true });
-  connectFirestoreEmulator(db, location.hostname, EMULATOR.firestore);
-}
-
-let signedIn;
-function ready() {
-  signedIn ??= new Promise((resolve, reject) => {
-    const stop = onAuthStateChanged(auth, (user) => {
-      stop();
-      if (user) resolve(user);
-      else signInAnonymously(auth).then((c) => resolve(c.user), reject);
-    }, reject);
-  });
-  signedIn.catch(() => { signedIn = undefined; }); // allow a retry after a failure
-  return signedIn;
-}
+import { db, ready } from './firebase.js';
 
 export async function listChallenges() {
   const res = await fetch('/challenges.json', { cache: 'no-store' });
@@ -85,4 +59,13 @@ export async function setCheckin(key, participantId, date, checked) {
   return updateDoc(doc(participantsRef(key), participantId), {
     dates: checked ? arrayUnion(date) : arrayRemove(date),
   });
+}
+
+/** One-off read of who has joined, in join order. Used by the hub for the count and initials. */
+export async function listParticipants(key) {
+  await ready();
+  const snap = await getDocs(participantsRef(key));
+  return snap.docs
+    .map((d) => ({ name: d.data().name, createdAt: d.data().createdAt?.toMillis?.() ?? 0 }))
+    .sort((a, b) => a.createdAt - b.createdAt);
 }
