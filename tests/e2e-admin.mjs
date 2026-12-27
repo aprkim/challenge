@@ -109,7 +109,8 @@ try {
   // Join codes: the owner sets one for a protected season; that closes it to everyone else.
   await p.locator('#codes').waitFor();
   assert.match(await p.textContent('#code-season'), /코드 테스트 챌린지/);
-  assert.match(await p.textContent('#code-status'), /아직 코드가 없어요/);
+  await p.selectOption('#code-season', 'test-t2');
+  await p.getByText('아직 코드가 없어요').waitFor();
   await p.fill('#code-value', 'Hi!');
   await p.click('#code-form button');
   assert.equal(await p.textContent('#code-status'), '영문 소문자와 숫자로 4~20자여야 해요.');

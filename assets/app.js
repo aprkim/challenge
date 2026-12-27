@@ -158,14 +158,14 @@ function viewEnded() {
     </div>` : ''}
     <div class="next-card">
       ${o ? `<div class="next-label">${upcoming ? '다음 시즌' : '지금 진행 중인 시즌'}</div>` : ''}
-      <h2>${o ? esc(o.title) : '다음 챌린지가 열릴 때만 메일로 알려드릴게요.'}</h2>
+      <h2>${o ? esc(o.title) : '다음 챌린지, 열리면 알려드릴게요.'}</h2>
       ${o ? `<div class="next-date">${upcoming ? `${koDate(o.start_date)}에 시작해요` : esc(koRange(o))}</div>` : ''}
-      ${o ? '<p class="next-note">챌린지 열릴 때만 메일을 보내요.</p>' : ''}
+      <p class="next-note">챌린지 열릴 때만 메일을 보내요.</p>
       ${signedUp ? `<div class="form-done" role="status"><b>신청됐어요.</b><span>${esc(doneText(signedUp))}</span></div>` : `
       <form class="nform" data-notify novalidate>
         <input name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="you@example.com" aria-label="이메일" enterkeyhint="done" data-keep="ended-email" data-focus="ended-email">
         <button type="submit" class="btn">알림 받기</button>
-        <p class="consent-note">알림 받기를 누르면 챌린지 소식 이메일 수신에 동의합니다.</p>
+        <p class="consent-note">알림 받기를 누르면<br>챌린지 소식 이메일 수신에 동의합니다.</p>
         <p class="error" data-error role="alert" hidden></p>
       </form>`}
     </div>
@@ -253,12 +253,12 @@ function viewApp() {
   const c = state.challenge;
   const t = tab();
   const p = me();
-  const header = t === 'checkins'
-    ? `<div class="head">
-        <div class="titles"><div class="chips"><span class="chip">${esc(categoryLabel(c.category))}</span></div><h1>${esc(c.title)}</h1></div>
-        <button type="button" class="who" data-action="logout"><span class="who-name">${esc(p.name)}</span><span class="who-sub">이름 바꾸기</span></button>
-      </div>`
-    : `<div class="head"><div class="titles"><div class="chips"><span class="chip">${esc(categoryLabel(c.category))}</span></div><h1>모두의 기록</h1></div></div>`;
+  const header = `
+    <div class="bar">
+      <a class="bar-home" href="/">오늘도 했다</a>
+      <button type="button" class="who" data-action="logout"><span class="who-name">${esc(p.name)}</span><span class="who-sub">다른 이름으로</span></button>
+    </div>
+    <h1 class="tab-title">${t === 'checkins' ? esc(c.title) : '모두의 기록'}</h1>`;
   return `
   <main class="page tab">
     ${header}

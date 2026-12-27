@@ -57,8 +57,7 @@ try {
   assert.deepEqual(await p.locator('.finishers li').allTextContents(), ['지은', 'April']);
   assert.equal(await p.locator('.mine').count(), 0);
   assert.equal(await p.locator('.next-label').count(), 0); // no other visible season
-  assert.equal(await p.textContent('.next-card h2'), '다음 챌린지가 열릴 때만 메일로 알려드릴게요.');
-  assert.equal(await p.locator('.next-note').count(), 0); // one line says it all
+  assert.equal(await p.textContent('.next-card h2'), '다음 챌린지, 열리면 알려드릴게요.');
   assert.equal(await p.locator('.next-date').count(), 0);
   assert.equal(await p.getAttribute('.text-link', 'href'), '/');
   assert.equal(await p.getAttribute('.site-header .site-name', 'href'), '/');

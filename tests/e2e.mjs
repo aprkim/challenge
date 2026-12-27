@@ -170,7 +170,7 @@ try {
 
   // --- Not you? ---
   await a.click('text=내 체크인');
-  await a.click('text=이름 바꾸기');
+  await a.click('text=다른 이름으로');
   await a.getByText('이름을 골라 시작하세요').waitFor();
   await a.reload();
   await a.getByText('누가 체크인하나요?').waitFor();

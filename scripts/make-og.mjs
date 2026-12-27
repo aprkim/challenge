@@ -10,7 +10,7 @@ const html = `<!doctype html><html lang="ko"><body style="margin:0;width:1200px;
   display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box;padding:76px 88px">
   <div style="font-size:34px;font-weight:600;letter-spacing:-.01em;opacity:.9">April Kim</div>
   <div><div style="font-size:148px;font-weight:700;letter-spacing:-.04em;line-height:1.1">오늘도 했다.</div>
-  <div style="font-size:44px;font-weight:500;margin-top:22px;opacity:.9">April과 같이 하는 챌린지</div></div></body></html>`;
+  <div style="font-size:44px;font-weight:500;margin-top:22px;opacity:.9">April과 함께하는 챌린지</div></div></body></html>`;
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
 await page.setContent(html);

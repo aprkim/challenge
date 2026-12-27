@@ -49,11 +49,18 @@ try {
   assert.equal(await page.textContent('h1'), '오늘도 했다.');
   assert.equal(await page.textContent('.hero .lead'), 'April과 함께하는 영어와 운동 챌린지!');
   assert.equal(await page.getAttribute('.wordmark', 'href'), 'https://aprkim.com');
-  assert.equal(await page.locator('.card').innerText().then((t) => t.split('\n')[0]), '다음 챌린지가 열릴 때만 메일로 알려드릴게요.');
-  assert.equal(await page.locator('.card > p').count(), 0);
+  assert.equal(await page.textContent('.card h2'), '다음 챌린지,열리면 알려드릴게요.'); // broken after the comma on purpose
+  assert.equal(await page.textContent('.card .card-note'), '챌린지 열릴 때만 메일을 보내요.');
+  assert.equal(await page.locator('.site-header .site-name').count(), 0); // the h1 already says it
+  assert.equal(await page.getAttribute('.site-footer a >> nth=0', 'href'), '/unsubscribe/');
+  // Nothing on the hub wraps: each of these sits on one line at 375px.
+  for (const [sel, want] of [['.hero .lead', 1], ['.season-meta', 1], ['.together-text span', 1], ['.card h2', 2], ['.card .card-note', 1], ['.consent-note', 2]]) {
+    const lines = await page.locator(sel).first().evaluate((e) => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)));
+    assert.equal(lines, want, `${sel} wraps`);
+  }
   let live = page.locator('#live .season');
   assert.equal(await live.count(), 1); // hidden seasons are not listed
-  assert.match(await live.innerText(), /운동\s+4일 남았어요\s+연말 6주 챌린지\s+11월 20일 ~ 12월 31일 · 주 4회 · 목표 24회\s+카톡방에서 진행 중이에요\./);
+  assert.match(await live.innerText(), /운동\s+4일 남았어요\s+연말 6주 챌린지\s+11월 20일 ~ 12월 31일 · 주 4회 · 목표 24회\s+카톡방에서 진행 중$/);
   await page.waitForTimeout(500);
   assert.equal(await page.locator('.together b').count(), 0);
   assert.equal(await page.locator('.avatar').count(), 0);

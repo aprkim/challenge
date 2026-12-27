@@ -13,6 +13,8 @@ function show(title, text, retry = false) {
 }
 
 async function run() {
+  // Someone who came from the footer link, not from an email.
+  if (!token) return show('메일에서 수신거부할 수 있어요.', '받은 메일 맨 아래의 수신거부 링크를 누르면 바로 처리돼요.');
   if (!/^[a-f0-9]{32}$/.test(token)) {
     return show('링크를 확인해 주세요.', '수신 거부 링크가 올바르지 않아요. 메일에 있는 링크를 다시 눌러 주세요.');
   }

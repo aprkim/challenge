@@ -45,22 +45,21 @@ try {
   assert.equal(await p.getAttribute('html', 'lang'), 'ko');
   assert.ok(await p.isChecked('input[value=exercise]'));
   assert.ok(await p.isChecked('input[value=english]'));
-  assert.ok(!(await p.isChecked('#consent')));
+  assert.equal(await p.locator('#consent, .choice').count(), 0); // same form as the hub: no checkbox
+  assert.equal(await p.textContent('.consent-note'), '알림 받기를 누르면챌린지 소식 이메일 수신에 동의합니다.');
+  assert.equal(await p.textContent('.lead'), '받고 싶은 소식을 골라 주세요.');
   await shot(p, 'notify-1-form');
-  step('/notify returns 200, Korean, both categories preselected, consent unchecked');
+  step('/notify returns 200, Korean, both categories preselected, consent stated under the button');
 
   await p.click('#submit');
   assert.equal(await p.textContent('#error'), '이메일 주소를 확인해 주세요.');
   await p.fill('#email', '  Jieun@Example.com ');
-  await p.click('#submit');
-  assert.equal(await p.textContent('#error'), '이메일 수신 동의에 체크해 주세요.');
-  await p.check('#consent');
   await p.locator('input[value=exercise]').uncheck({ force: true });
   await p.locator('input[value=english]').uncheck({ force: true });
   await p.click('#submit');
   assert.equal(await p.textContent('#error'), '운동, 영어 중 하나 이상 골라 주세요.');
   assert.equal((await adminList()).length, 0);
-  step('validation: bad email, missing consent, no category; nothing is stored');
+  step('validation: bad email, no category; nothing is stored');
 
   await p.locator('input[value=english]').check({ force: true });
   await p.click('#submit');
@@ -95,7 +94,6 @@ try {
   assert.ok(!(await p2.isChecked('input[value=english]')));
   await p2.locator('input[value=english]').check({ force: true });
   await p2.fill('#email', 'minji@example.com');
-  await p2.check('#consent');
   await shot(p2, 'notify-3-dark');
   await p2.press('#email', 'Enter');
   await p2.locator('#done:not([hidden])').waitFor();
@@ -159,7 +157,7 @@ try {
   await u.goto(`${BASE}/unsubscribe/?t=${'0'.repeat(32)}`);
   await u.getByText('링크를 확인해 주세요.').waitFor();
   await u.goto(`${BASE}/unsubscribe/`);
-  await u.getByText('링크를 확인해 주세요.').waitFor();
+  await u.getByText('메일에서 수신거부할 수 있어요.').waitFor(); // arriving from the footer link
   step('unknown or missing token shows a clear message');
 
   for (const [page, path] of [[p, '/notify/'], [u, `/unsubscribe/?t=${token}`]]) {
@@ -168,7 +166,7 @@ try {
     const w = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
     assert.ok(w[0] <= w[1], `horizontal scroll on ${path}: ${w}`);
     const small = await page.evaluate(() =>
-      [...document.querySelectorAll('button, a, label.choice, label.consent, input[type=email]')]
+      [...document.querySelectorAll('button, a, .toggle span, input[type=email]')]
         .map((el) => [el.outerHTML.slice(0, 60), el.getBoundingClientRect().height]).filter(([, h]) => h && h < 44));
     assert.deepEqual(small, [], `small tap targets on ${path}`);
     assert.ok(!(await page.content()).includes('—'), 'no em-dashes in copy');

@@ -94,13 +94,13 @@ export async function build(root = ROOT) {
   for (const category of new Set(challenges.map((c) => c.category))) {
     const label = LABELS[category] || category;
     out.set(`${category}/index.html`, withHead(shell, H({ ...app, path: `/${category}/`,
-      title: `${label} 챌린지 · ${SITE_NAME}`, description: `April과 같이 하는 ${label} 챌린지예요.` })));
+      title: `${label} 챌린지 · ${SITE_NAME}`, description: `April과 함께하는 ${label} 챌린지예요.` })));
   }
   for (const c of challenges) {
     const label = LABELS[c.category] || c.category;
     out.set(`${c.category}/${c.slug}/index.html`, withHead(shell, H({ ...app, path: `/${c.category}/${c.slug}/`, noindex: !!c.hidden,
       title: `${c.title} · ${SITE_NAME}`,
-      description: `${koDate(c.start_date)} ~ ${koDate(c.end_date)} · 주 ${c.weekly_target}회 · 목표 ${c.goal}회. April과 같이 하는 ${label} 챌린지예요.` })));
+      description: `${koDate(c.start_date)} ~ ${koDate(c.end_date)} · 주 ${c.weekly_target}회 · 목표 ${c.goal}회. April과 함께하는 ${label} 챌린지예요.` })));
   }
   return out;
 }

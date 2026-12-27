@@ -29,7 +29,7 @@ function card(c, today, cta, live) {
     const row = el('div', 'together');
     row.dataset.key = `${c.category}-${c.slug}`;
     const text = el('div', 'together-text');
-    text.append(el('span', '', open ? '지금 진행 중이에요.' : '카톡방에서 진행 중이에요.'));
+    text.append(el('span', '', open ? '지금 진행 중' : '카톡방에서 진행 중'));
     row.append(el('div', 'avatars'), text);
     a.append(row);
   }
