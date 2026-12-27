@@ -1,0 +1,132 @@
+// /admin/: the owner's view of the email list. Signs in with Google in a separate Firebase
+// app instance, so it never replaces the anonymous session the public pages use.
+// firestore.rules only lets the owner's user id read `subscribers`.
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
+import {
+  getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut, connectAuthEmulator,
+} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
+import {
+  getFirestore, connectFirestoreEmulator, collection, getDocs,
+} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
+import { FIREBASE_CONFIG, EMULATOR } from '/config.js';
+
+const app = initializeApp(FIREBASE_CONFIG, 'admin');
+const auth = getAuth(app);
+const db = getFirestore(app);
+if (EMULATOR) {
+  connectAuthEmulator(auth, `http://${location.hostname}:${EMULATOR.auth}`, { disableWarnings: true });
+  connectFirestoreEmulator(db, location.hostname, EMULATOR.firestore);
+}
+
+const $ = (id) => document.getElementById(id);
+const LABELS = { exercise: '운동', english: '영어' };
+$('year').textContent = new Date().getFullYear();
+let people = [];
+
+const show = (id, on) => { $(id).hidden = !on; };
+const pad = (n) => String(n).padStart(2, '0');
+const day = (ms) => { const d = new Date(ms); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+
+/** One entry per address. Any unsubscribed row for an address means it is unsubscribed. */
+export function dedupe(rows) {
+  const by = new Map();
+  for (const r of [...rows].sort((a, b) => a.at - b.at)) {
+    const p = by.get(r.email) || { email: r.email, categories: new Set(), at: r.at, off: false, source: r.source };
+    for (const c of r.categories) p.categories.add(c);
+    if (r.unsubscribed) p.off = true;
+    by.set(r.email, p);
+  }
+  return [...by.values()].map((p) => ({ ...p, categories: [...p.categories] })).sort((a, b) => b.at - a.at);
+}
+
+function render() {
+  const on = people.filter((p) => !p.off);
+  const stats = [
+    ['받는 사람', on.length],
+    ['운동', on.filter((p) => p.categories.includes('exercise')).length],
+    ['영어', on.filter((p) => p.categories.includes('english')).length],
+    ['수신 거부', people.length - on.length],
+  ];
+  $('stats').replaceChildren(...stats.map(([label, n]) => {
+    const box = el('div', 'stat');
+    box.append(el('b', '', n), el('span', '', label));
+    return box;
+  }));
+  $('rows').replaceChildren(...people.map((p) => {
+    const li = el('li', p.off ? 'off' : '');
+    const cats = p.categories.map((c) => LABELS[c] || c).join(', ');
+    const from = [p.source?.utm_source, p.source?.utm_campaign].filter(Boolean).join(' / ') || p.source?.page || '';
+    li.append(el('div', 'email', p.email), el('div', 'meta', [cats, day(p.at), from, p.off ? '수신 거부' : ''].filter(Boolean).join(' · ')));
+    return li;
+  }));
+  $('status').textContent = people.length ? '최근 신청 순이에요.' : '아직 신청한 사람이 없어요.';
+}
+
+async function load(user) {
+  show('signin', false);
+  show('signout', true);
+  $('status').textContent = '명단을 불러오는 중이에요.';
+  try {
+    const snap = await getDocs(collection(db, 'subscribers'));
+    people = dedupe(snap.docs.map((d) => {
+      const x = d.data();
+      return { email: x.email, categories: x.categories || [], unsubscribed: !!x.unsubscribed, at: x.consentAt?.toMillis?.() ?? 0, source: x.source };
+    }));
+    show('denied', false);
+    show('list', true);
+    render();
+  } catch (e) {
+    show('list', false);
+    if (e?.code === 'permission-denied') {
+      $('uid').textContent = user.uid;
+      show('denied', true);
+      $('status').textContent = `${user.email || '이 계정'}으로 로그인했어요.`;
+    } else {
+      $('status').textContent = '불러오지 못했어요. 연결을 확인하고 새로고침해 주세요.';
+    }
+  }
+}
+
+onAuthStateChanged(auth, (user) => {
+  if (user) return load(user);
+  people = [];
+  for (const id of ['list', 'denied', 'signout']) show(id, false);
+  show('signin', true);
+  $('status').textContent = 'April만 볼 수 있는 페이지예요.';
+});
+
+$('signin').addEventListener('click', () => {
+  signInWithPopup(auth, new GoogleAuthProvider()).catch((e) => {
+    if (e?.code === 'auth/popup-closed-by-user' || e?.code === 'auth/cancelled-popup-request') return;
+    $('status').textContent = '로그인하지 못했어요. 카카오톡 안에서는 안 될 수 있으니 Safari나 Chrome에서 열어 주세요.';
+  });
+});
+$('signout').addEventListener('click', () => signOut(auth));
+
+const active = () => people.filter((p) => !p.off);
+$('copy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(active().map((p) => p.email).join('\n'));
+    $('copy').textContent = `${active().length}명 복사됐어요`;
+  } catch { $('copy').textContent = '복사하지 못했어요'; }
+  setTimeout(() => { $('copy').textContent = '이메일 복사'; }, 2500);
+});
+$('csv').addEventListener('click', () => {
+  const q = (s) => `"${String(s ?? '').replace(/"/g, '""')}"`;
+  const lines = [['email', 'categories', 'signed_up', 'status', 'page', 'utm_source', 'utm_campaign'].join(',')];
+  for (const p of people) {
+    lines.push([p.email, p.categories.join(' '), day(p.at), p.off ? 'unsubscribed' : 'subscribed', p.source?.page, p.source?.utm_source, p.source?.utm_campaign].map(q).join(','));
+  }
+  const a = el('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv' }));
+  a.download = `subscribers-${day(Date.now())}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+});

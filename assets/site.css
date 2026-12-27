@@ -76,3 +76,17 @@ input[type=email]:focus { outline: none; border-color: var(--accent); }
 .done h2 { margin: 0; font-size: 21px; }
 .done p { margin: 8px 0 0; color: var(--muted); }
 .link-btn { background: none; border: 0; padding: 0; min-height: 44px; margin-top: 8px; font: inherit; font-size: 14.5px; color: var(--muted); text-decoration: underline; cursor: pointer; }
+
+/* /admin/ */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 24px; }
+.stat { background: var(--soft); border-radius: var(--radius); padding: 12px 6px; text-align: center; }
+.stat b { display: block; font-size: 24px; line-height: 1.2; }
+.stat span { font-size: 12.5px; color: var(--muted); }
+.admin-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.admin-actions .btn { min-height: 48px; font-size: 15px; }
+.subs { list-style: none; margin: 20px 0 0; padding: 0; border-top: 1px solid var(--line); }
+.subs li { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.subs .email { font-weight: 600; word-break: break-all; }
+.subs .meta { font-size: 13.5px; color: var(--muted); }
+.subs li.off .email { text-decoration: line-through; color: var(--muted); font-weight: 400; }
+.uid { margin: 12px 0 0; font-family: ui-monospace, Menlo, monospace; font-size: 14px; word-break: break-all; user-select: all; -webkit-user-select: all; }

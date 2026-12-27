@@ -7,6 +7,7 @@ Mobile-first check-in app for community challenges. Static HTML/CSS/JS with no b
 - `/`: redirects to `/exercise`
 - `/notify/`: email signup for upcoming challenges. Visitors tick 운동, 영어 or both. `?c=exercise` or `?c=english` preselects one; `utm_*` params are saved with the signup.
 - `/unsubscribe/?t=<token>`: one-click unsubscribe, linked from every email.
+- `/admin/`: the owner's subscriber list (counts, list, CSV). Google sign-in; `firestore.rules` lets only the owner's user id read. Needs the Google provider enabled and the site's domain under Authorized domains in Firebase Authentication.
 
 GitHub Pages has no URL rewrites, so `404.html` is a copy of `index.html` and serves every route. Keep the two files identical; `npm test` checks this.
 
@@ -39,7 +40,7 @@ Add `"hidden": true` to an entry to keep it reachable by its URL (e.g. `/exercis
 
 `subscribers/{random token}` → `{ email, categories: ['exercise','english'], source: { page, utm_* }, consentAt, unsubscribed, participant?, unsubscribedAt? }`
 
-- The token is made on the visitor's device and is the unsubscribe link. The rules let anyone create a row and set `unsubscribed: true` on a token they hold, and let nobody read, list, edit or delete, so addresses are only readable from the Firebase console or an Admin SDK script.
+- The token is made on the visitor's device and is the unsubscribe link. The rules let anyone create a row and set `unsubscribed: true` on a token they hold, and let nobody edit or delete. Only the owner's user id (pinned in `isOwner()`) can read or list, on `/admin/`.
 - The same address can sign up twice (the site can't read the list to check). Dedupe by email when sending, and treat an address as unsubscribed if any of its rows is.
 - **After changing `firestore.rules`, publish them** (step 1 of "Go live"). Until the `subscribers` rules are published, signups are rejected.
 

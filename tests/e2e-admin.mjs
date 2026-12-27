@@ -1,0 +1,133 @@
+// End-to-end check of /admin/ (the owner's subscriber list) at 375px against the Firebase
+// emulators and firestore.rules. Google sign-in is replaced by emulator test accounts.
+// Run: npm run e2e:admin
+import { spawn } from 'node:child_process';
+import { strict as assert } from 'node:assert';
+import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
+
+const { chromium } = createRequire(import.meta.url)('playwright');
+const shots = process.argv[2];
+const web = spawn('node', ['scripts/dev-server.mjs'], { env: { ...process.env, PORT: '8104', EMULATOR: '1' }, stdio: 'ignore' });
+await new Promise((r) => setTimeout(r, 600));
+const BASE = 'http://localhost:8104';
+const FS = 'http://localhost:8085';
+const SDK = 'https://www.gstatic.com/firebasejs/10.12.5';
+const owner = { Authorization: 'Bearer owner', 'Content-Type': 'application/json' };
+
+async function seed(id, email, categories, { unsubscribed = false, at, source = { page: '/notify/' } } = {}) {
+  const str = (v) => ({ stringValue: v });
+  const res = await fetch(`${FS}/v1/projects/demo-challenge/databases/(default)/documents/subscribers?documentId=${id}`, {
+    method: 'POST', headers: owner,
+    body: JSON.stringify({ fields: {
+      email: str(email), categories: { arrayValue: { values: categories.map(str) } }, unsubscribed: { booleanValue: unsubscribed },
+      consentAt: { timestampValue: at }, source: { mapValue: { fields: Object.fromEntries(Object.entries(source).map(([k, v]) => [k, str(v)])) } },
+    } }),
+  });
+  assert.ok(res.ok, `seed failed: ${res.status} ${await res.text()}`);
+}
+async function account(email) {
+  const res = await fetch('http://localhost:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=fake', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password: 'password1', returnSecureToken: true }) });
+  assert.ok(res.ok, `account failed: ${res.status}`);
+  return (await res.json()).localId;
+}
+async function setRules(content) {
+  const res = await fetch(`${FS}/emulator/v1/projects/demo-challenge:securityRules`, {
+    method: 'PUT', headers: owner, body: JSON.stringify({ rules: { files: [{ name: 'firestore.rules', content }] } }) });
+  assert.ok(res.ok, `rules failed: ${res.status} ${await res.text()}`);
+}
+
+const proxy = process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } : undefined;
+const browser = await chromium.launch({ proxy });
+const ctx = await browser.newContext({ viewport: { width: 375, height: 667 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+if (process.env.FIREBASE_SDK_DIR) {
+  const { readFile } = await import('node:fs/promises');
+  await ctx.route(`${SDK}/*`, async (route) => {
+    const file = new URL(route.request().url()).pathname.split('/').pop();
+    route.fulfill({ contentType: 'text/javascript', body: await readFile(`${process.env.FIREBASE_SDK_DIR}/${file}`) });
+  });
+  await ctx.route(/fonts\.(googleapis|gstatic)\.com|cdn\.jsdelivr\.net/, (route) => route.abort());
+}
+const step = (msg) => console.log('✓', msg);
+const rules = readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8');
+
+try {
+  assert.ok(rules.includes("'owner-uid-not-set'") || /request\.auth\.uid in \['[A-Za-z0-9]{20,}'\]/.test(rules), 'rules pin one owner id');
+  const ownerUid = await account('april@example.com');
+  await account('stranger@example.com');
+  await setRules(rules.replace(/request\.auth\.uid in \['[^']+'\]/, `request.auth.uid in ['${ownerUid}']`));
+  await seed('a'.repeat(32), 'jieun@example.com', ['exercise'], { at: '2026-12-27T01:00:00Z' });
+  await seed('b'.repeat(32), 'jieun@example.com', ['english'], { at: '2026-12-27T02:00:00Z' }); // same person twice
+  await seed('c'.repeat(32), 'gone@example.com', ['english'], { at: '2026-12-27T03:00:00Z', unsubscribed: true });
+  await seed('d'.repeat(32), 'minji@example.com', ['exercise', 'english'], { at: '2026-12-27T04:00:00Z', source: { page: '/notify/', utm_source: 'kakao', utm_campaign: 's3' } });
+
+  const p = await ctx.newPage();
+  const res = await p.goto(BASE + '/admin/');
+  assert.equal(res.status(), 200);
+  assert.match(await p.content(), /name="robots" content="noindex"/);
+  await p.locator('#signin:not([hidden])').waitFor();
+  assert.ok(await p.locator('#list').isHidden());
+  assert.equal(await p.textContent('#status'), 'April만 볼 수 있는 페이지예요.');
+  if (shots) await p.screenshot({ path: `${shots}/admin-1-signin.png`, fullPage: true });
+  step('/admin/ is noindex and shows only a Google sign-in button when signed out');
+
+  const signIn = (email) => p.evaluate(async ({ SDK, email }) => {
+    const { getApp } = await import(`${SDK}/firebase-app.js`);
+    const { getAuth, signInWithEmailAndPassword } = await import(`${SDK}/firebase-auth.js`);
+    await signInWithEmailAndPassword(getAuth(getApp('admin')), email, 'password1');
+  }, { SDK, email });
+
+  await signIn('stranger@example.com');
+  await p.locator('#denied:not([hidden])').waitFor();
+  assert.ok(await p.locator('#list').isHidden());
+  assert.equal((await p.locator('#rows li').count()), 0);
+  assert.match(await p.textContent('#uid'), /^[A-Za-z0-9]{20,}$/);
+  assert.ok(!(await p.content()).includes('jieun@example.com'));
+  step('another signed-in account is refused by the rules and sees no addresses');
+
+  await p.click('#signout');
+  await p.locator('#signin:not([hidden])').waitFor();
+  await signIn('april@example.com');
+  await p.locator('#list:not([hidden])').waitFor();
+  assert.deepEqual(await p.locator('.stat').allInnerTexts().then((x) => x.map((t) => t.replace(/\s+/g, ' '))),
+    ['2 받는 사람', '2 운동', '2 영어', '1 수신 거부']);
+  const rows = await p.locator('#rows li').allInnerTexts();
+  assert.equal(rows.length, 3);
+  assert.match(rows[0], /minji@example\.com\s+운동, 영어 · 2026-12-27 · kakao \/ s3/);
+  assert.match(rows[1], /gone@example\.com[\s\S]*수신 거부/);
+  assert.match(rows[2], /jieun@example\.com\s+운동, 영어/); // two signups merged into one person
+  if (shots) await p.screenshot({ path: `${shots}/admin-2-list.png`, fullPage: true });
+  step('owner sees counts and the list: newest first, duplicates merged, unsubscribed marked');
+
+  const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#csv')]);
+  const csv = readFileSync(await dl.path(), 'utf8');
+  assert.equal(csv.trim().split('\n').length, 4);
+  assert.match(csv, /"gone@example.com","english","2026-12-27","unsubscribed"/);
+  step('CSV download has one line per person with status');
+
+  // The public pages still use their own anonymous session and still cannot read the list.
+  const pub = await ctx.newPage();
+  await pub.goto(BASE + '/notify/');
+  const code = await pub.evaluate(async (SDK) => {
+    const { getFirestore, getDocs, collection } = await import(`${SDK}/firebase-firestore.js`);
+    return getDocs(collection(getFirestore(), 'subscribers')).then(() => 'ALLOWED', (e) => e.code);
+  }, SDK);
+  assert.equal(code, 'permission-denied');
+  step('with the owner signed in on /admin/, the public pages in the same browser still cannot read');
+
+  const w = await p.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
+  assert.ok(w[0] <= w[1], `horizontal scroll ${w}`);
+  const small = await p.evaluate(() => [...document.querySelectorAll('button, a')].map((e) => e.getBoundingClientRect().height).filter((h) => h && h < 44));
+  assert.deepEqual(small, []);
+  step('375px: no horizontal scroll, tap targets ≥ 44px');
+
+  console.log('\nAll admin e2e checks passed');
+} catch (e) {
+  console.error(e);
+  process.exitCode = 1;
+} finally {
+  await setRules(rules).catch(() => {});
+  await browser.close();
+  web.kill();
+}

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
+<title>구독자 · 오늘도 했다</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="module" src="/assets/admin.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="site-header">
+    <a class="wordmark" href="https://aprkim.com">April Kim</a>
+    <a class="site-name" href="/">오늘도 했다</a>
+  </header>
+  <main>
+    <h1>구독자</h1>
+    <p class="lead" id="status">확인하는 중이에요.</p>
+
+    <button type="button" class="btn" id="signin" hidden>Google로 로그인</button>
+
+    <section id="denied" class="card" hidden>
+      <p style="margin:0">이 계정은 명단을 볼 수 없어요. 아래 코드를 Claude에게 알려 주면 권한을 연결해요.</p>
+      <p class="uid" id="uid"></p>
+    </section>
+
+    <section id="list" hidden>
+      <div class="stats" id="stats"></div>
+      <div class="admin-actions">
+        <button type="button" class="btn btn-ghost" id="copy">이메일 복사</button>
+        <button type="button" class="btn btn-ghost" id="csv">CSV 받기</button>
+      </div>
+      <ul class="subs" id="rows"></ul>
+    </section>
+
+    <button type="button" class="link-btn" id="signout" hidden>로그아웃</button>
+    <noscript><p class="error">이 페이지는 자바스크립트가 필요해요.</p></noscript>
+  </main>
+  <footer class="site-footer">
+    <span>© <span id="year">2026</span> April Kim</span>
+    <a href="https://lihallc.com" target="_blank" rel="noopener noreferrer">Liha LLC</a>
+  </footer>
+</div>
+</body>
+</html>
