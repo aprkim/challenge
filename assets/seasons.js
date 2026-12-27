@@ -18,8 +18,10 @@ export function seasonState(c, today) {
 }
 
 export const koRange = (c) => `${koDate(c.start_date)} ~ ${koDate(c.end_date)}`;
+/** '주 4회', or '매일' for a season with a check-in every day. */
+export const koPace = (c) => (c.weekly_target >= 7 ? '매일' : `주 ${c.weekly_target}회`);
 /** '11월 20일 ~ 12월 31일 · 주 4회 · 목표 24회' */
-export const koMeta = (c) => `${koRange(c)} · 주 ${c.weekly_target}회 · 목표 ${c.goal}회`;
+export const koMeta = (c) => `${koRange(c)} · ${koPace(c)} · 목표 ${c.goal}회`;
 /** Whole weeks the season ran, e.g. 6. */
 export const seasonWeeks = (c) => Math.max(1, Math.round((diffDays(c.start_date, c.end_date) + 1) / 7));
 

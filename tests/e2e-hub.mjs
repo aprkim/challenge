@@ -65,7 +65,8 @@ try {
   assert.equal(await page.locator('.together b').count(), 0);
   assert.equal(await page.locator('.avatar').count(), 0);
   const heightWithout = await live.evaluate((e) => e.getBoundingClientRect().height);
-  assert.ok(await page.locator('#upcoming').isHidden());
+  assert.match(await page.locator('#upcoming .season').innerText(), /영어\s+5일 뒤에 시작해요\s+영어 감사일기 챌린지\s+1월 1일 ~ 1월 14일 · 매일 · 목표 14회$/);
+  assert.equal(await page.locator('#upcoming .season').evaluate((e) => e.tagName), 'DIV'); // not open yet
   assert.ok(await page.locator('#ended').isHidden());
   step('/ paints without Firebase: hero, season 3 in progress, only the "카톡방" line in the row');
 
@@ -103,20 +104,21 @@ try {
   step('inline signup on the hub stores the email with utm_source=hub and shows the confirmation');
 
   ({ page } = await open('2026-11-19'));
-  assert.match(await page.locator('#upcoming .season').innerText(), /내일 시작해요/);
+  assert.match(await page.locator('#upcoming .season').first().innerText(), /내일 시작해요/); // soonest first
   assert.ok(await page.locator('#live').isHidden());
   step('the day before the start it is listed under upcoming');
 
   ({ page } = await open('2027-01-01'));
-  assert.match(await page.locator('#live .season').innerText(), /보너스 데이예요/);
+  assert.match(await page.locator('#live .season').first().innerText(), /보너스 데이예요/);
+  assert.match(await page.locator('#live .season').nth(1).innerText(), /영어\s+13일 남았어요\s+영어 감사일기 챌린지/); // both run on Jan 1
   ({ page } = await open('2027-01-02', { colorScheme: 'dark' }));
-  assert.ok(await page.locator('#live').isHidden());
-  assert.ok(!(await page.locator('#empty').isHidden()));
+  assert.equal(await page.locator('#live .season').count(), 1); // only the English season is left
+  assert.ok(await page.locator('#empty').isHidden());
   assert.match(await page.locator('#ended .season').innerText(), /운동\s+종료\s+연말 6주 챌린지/);
   assert.equal(await page.getAttribute('#ended a.season', 'href'), '/exercise/3/'); // results are read-only, so this one is a link
   assert.match(await page.locator('#ended .season').innerText(), /결과 보기/);
   if (shots) await page.screenshot({ path: `${shots}/hub-2-ended-dark.png`, fullPage: true });
-  step('live through the Jan 1 bonus day; from Jan 2 it moves to past challenges and the empty note shows');
+  step('live through the Jan 1 bonus day; from Jan 2 it moves to past challenges');
 
   const w = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
   assert.ok(w[0] <= w[1], `horizontal scroll ${w}`);
