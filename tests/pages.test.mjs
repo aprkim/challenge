@@ -3,8 +3,15 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 // GitHub Pages serves 404.html for /exercise and /exercise/3, so it must be the app shell.
-test('404.html is identical to index.html', () => {
-  assert.equal(readFileSync(new URL('../404.html', import.meta.url), 'utf8'), readFileSync(new URL('../index.html', import.meta.url), 'utf8'));
+// index.html is the hub and must not load the check-in app.
+test('404.html is the check-in app shell and index.html is the hub', () => {
+  const shell = readFileSync(new URL('../404.html', import.meta.url), 'utf8');
+  const hub = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(shell, /src="\/assets\/app\.js"/);
+  assert.match(shell, /id="app"/);
+  assert.match(hub, /src="\/assets\/hub\.js"/);
+  assert.doesNotMatch(hub, /app\.js/);
+  assert.match(hub, /<html lang="ko">/);
 });
 
 test('challenges.json entries are complete', () => {

@@ -4,12 +4,12 @@ Mobile-first check-in app for community challenges. Static HTML/CSS/JS with no b
 
 - `/exercise/3`: a challenge from `challenges.json`. Numeric slugs have no leading zeros; `/exercise/03` and `/exercise/003` redirect to `/exercise/3`.
 - `/exercise`: redirects to the current challenge (the latest one that has started, else the next one to start)
-- `/`: redirects to `/exercise`
+- `/`: the hub (`index.html`). Lists in-progress, upcoming and past challenges from `challenges.json` by date, with a link to the signup page. It loads no Firebase.
 - `/notify/`: email signup for upcoming challenges. Visitors tick 운동, 영어 or both. `?c=exercise` or `?c=english` preselects one; `utm_*` params are saved with the signup.
 - `/unsubscribe/?t=<token>`: one-click unsubscribe, linked from every email.
 - `/admin/`: the owner's subscriber list (counts, list, CSV). Google sign-in; `firestore.rules` lets only the owner's user id read. Needs the Google provider enabled and the site's domain under Authorized domains in Firebase Authentication.
 
-GitHub Pages has no URL rewrites, so `404.html` is a copy of `index.html` and serves every route. Keep the two files identical; `npm test` checks this.
+GitHub Pages has no URL rewrites, so `404.html` is the check-in app shell and serves `/exercise` and every season route. `index.html` is the hub.
 
 ## Go live (one time)
 
