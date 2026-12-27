@@ -1,6 +1,6 @@
 // /notify: sign up for emails about upcoming challenges, per category.
 //   ?c=exercise or ?c=english preselects one category; utm_* params are stored with the signup.
-import { addSubscriber } from './api.js';
+import { addSubscriber } from './subscribers.js';
 
 const $ = (id) => document.getElementById(id);
 const form = $('form');

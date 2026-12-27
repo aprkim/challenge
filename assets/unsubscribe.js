@@ -1,5 +1,5 @@
 // /unsubscribe?t=<token>: one-click unsubscribe from the link in every email.
-import { unsubscribeToken } from './api.js';
+import { unsubscribeToken } from './subscribers.js';
 
 const $ = (id) => document.getElementById(id);
 $('year').textContent = new Date().getFullYear();
