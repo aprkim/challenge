@@ -6,6 +6,7 @@
     "dev": "node scripts/dev-server.mjs",
     "test": "node --test tests/*.test.mjs",
     "e2e": "firebase emulators:exec --project demo-challenge --only firestore,auth 'node tests/e2e.mjs'",
+    "e2e:notify": "firebase emulators:exec --project demo-challenge --only firestore,auth 'node tests/e2e-notify.mjs'",
     "deploy:rules": "firebase deploy --only firestore:rules"
   }
 }

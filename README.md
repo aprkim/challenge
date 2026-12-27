@@ -5,6 +5,8 @@ Mobile-first check-in app for community challenges. Static HTML/CSS/JS with no b
 - `/exercise/3`: a challenge from `challenges.json`. Numeric slugs have no leading zeros; `/exercise/03` and `/exercise/003` redirect to `/exercise/3`.
 - `/exercise`: redirects to the current challenge (the latest one that has started, else the next one to start)
 - `/`: redirects to `/exercise`
+- `/notify/`: email signup for upcoming challenges. Visitors tick 운동, 영어 or both. `?c=exercise` or `?c=english` preselects one; `utm_*` params are saved with the signup.
+- `/unsubscribe/?t=<token>`: one-click unsubscribe, linked from every email.
 
 GitHub Pages has no URL rewrites, so `404.html` is a copy of `index.html` and serves every route. Keep the two files identical; `npm test` checks this.
 
@@ -33,6 +35,14 @@ Add `"hidden": true` to an entry to keep it reachable by its URL (e.g. `/exercis
 - **Today**: taken from the viewer's local date, so Korea and the US each see their own today.
 - **Saving**: optimistic, through Firestore's local writes. If the server rejects a write, the SDK reverts it and a toast appears. The Everyone screen updates live.
 
+## Email list
+
+`subscribers/{random token}` → `{ email, categories: ['exercise','english'], source: { page, utm_* }, consentAt, unsubscribed, participant?, unsubscribedAt? }`
+
+- The token is made on the visitor's device and is the unsubscribe link. The rules let anyone create a row and set `unsubscribed: true` on a token they hold, and let nobody read, list, edit or delete, so addresses are only readable from the Firebase console or an Admin SDK script.
+- The same address can sign up twice (the site can't read the list to check). Dedupe by email when sending, and treat an address as unsubscribed if any of its rows is.
+- **After changing `firestore.rules`, publish them** (step 1 of "Go live"). Until the `subscribers` rules are published, signups are rejected.
+
 ## Development
 
 ```bash
@@ -48,4 +58,4 @@ Unit tests for the calendar logic and the page files.
 ```bash
 npm run e2e
 ```
-Runs two emulated phones against the Firebase emulators, using the real SDK and `firestore.rules`. Needs `firebase-tools` and Playwright. The emulators use a `demo-` project, so tests never touch production. If gstatic.com is blocked, set `FIREBASE_SDK_DIR` to `node_modules/firebase` from `firebase@10.12.5`.
+`npm run e2e:notify` does the same for `/notify/` and `/unsubscribe/`. Both run two emulated phones against the Firebase emulators, using the real SDK and `firestore.rules`. Needs `firebase-tools` and Playwright. The emulators use a `demo-` project, so tests never touch production. If gstatic.com is blocked, set `FIREBASE_SDK_DIR` to `node_modules/firebase` from `firebase@10.12.5`.

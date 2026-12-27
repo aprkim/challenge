@@ -71,11 +71,14 @@ try {
   await a.getByRole('button', { name: 'Continue as April' }).click();
   await a.locator('.progress-card').waitFor();
   assert.equal(await a.locator('.cal-row').count(), 7); // weekday header + 6 weeks
-  assert.equal(await a.locator('.day:not([disabled])').count(), 0); // all future before Nov 20
+  // Days up to today can be tapped; later ones are disabled (all of them before Nov 20).
+  const s3 = real.find((c) => c.category === 'exercise' && c.slug === '3');
+  const open = [...Array(43).keys()].map((i) => addDays(s3.start_date, i)).filter((d) => d <= today).length;
+  assert.equal(await a.locator('.day:not([disabled])').count(), open);
   assert.equal(await a.locator('.wd').allTextContents().then((x) => x.join(' ')), 'Fri Sat Sun Mon Tue Wed Thu');
   assert.equal(await a.locator('.bonus-row .num').textContent(), 'Jan 1');
   await shot(a, '2-main-before-start');
-  step('join via Enter, Continue, calendar Fri–Thu × 6 + Jan 1, all future days disabled');
+  step('join via Enter, Continue, calendar Fri–Thu × 6 + Jan 1, only future days disabled');
 
   // --- running challenge: check, uncheck, persist ---
   await a.goto(BASE + '/test/t1');

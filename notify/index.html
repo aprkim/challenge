@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
+<title>챌린지 알림 받기 · 오늘도 했다</title>
+<meta name="description" content="운동, 영어 챌린지가 열릴 때 메일로 알려드려요. 시즌당 3통 정도예요.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="오늘도 했다">
+<meta property="og:title" content="챌린지 알림 받기 · 오늘도 했다">
+<meta property="og:description" content="운동, 영어 챌린지가 열릴 때 메일로 알려드려요. 시즌당 3통 정도예요.">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="module" src="/assets/notify.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="site-header">
+    <a class="wordmark" href="https://aprkim.com">April Kim</a>
+    <a class="site-name" href="/">오늘도 했다</a>
+  </header>
+  <main>
+    <h1>다음 챌린지,<br>열리면 알려드릴게요.</h1>
+    <p class="lead">April과 같이 하는 챌린지예요. 받고 싶은 소식을 골라 주세요.</p>
+
+    <form id="form" class="card" novalidate>
+      <fieldset class="choices">
+        <legend class="field-label">어떤 챌린지 소식을 받을까요?</legend>
+        <label class="choice"><input type="checkbox" name="category" value="exercise" checked><span>운동</span></label>
+        <label class="choice"><input type="checkbox" name="category" value="english" checked><span>영어</span></label>
+      </fieldset>
+
+      <label class="field-label" for="email">이메일</label>
+      <input id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="you@example.com" enterkeyhint="done" required>
+      <p class="note">챌린지 열릴 때만 보내요. 시즌당 3통 정도예요.</p>
+
+      <label class="consent"><input type="checkbox" id="consent" name="consent"><span>챌린지 소식 이메일 수신에 동의합니다.</span></label>
+
+      <button type="submit" class="btn" id="submit">알림 받기</button>
+      <p class="error" id="error" role="alert" hidden></p>
+    </form>
+
+    <section id="done" class="card done" role="status" tabindex="-1" hidden>
+      <h2>신청됐어요.</h2>
+      <p id="done-text">챌린지가 열리면 메일로 알려드릴게요.</p>
+      <a class="btn" href="/">오늘도 했다 홈으로</a>
+      <button type="button" class="link-btn" id="again">다른 이메일로 신청하기</button>
+    </section>
+    <noscript><p class="error">이 페이지는 자바스크립트가 필요해요.</p></noscript>
+  </main>
+  <footer class="site-footer">
+    <span>© <span id="year">2026</span> April Kim</span>
+    <a href="https://lihallc.com" target="_blank" rel="noopener noreferrer">Liha LLC</a>
+  </footer>
+</div>
+</body>
+</html>

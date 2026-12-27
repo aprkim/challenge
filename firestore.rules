@@ -39,5 +39,47 @@ service cloud.firestore {
 
       allow delete: if false;
     }
+    // subscribers/{token}: the email list.
+    //   { email, categories, source, consentAt, unsubscribed, participant?, unsubscribedAt? }
+    // The id is a random token. Anyone can sign up and anyone holding a token can
+    // unsubscribe it. Nobody can read, list, edit or delete through the site; the list is
+    // read only by the owner's scripts (Admin SDK, which bypasses these rules).
+    match /subscribers/{token} {
+      function str(m, k) {
+        return m.get(k, '') is string && m.get(k, '').size() <= 120;
+      }
+      function validSource(s) {
+        return s is map
+          && s.keys().hasOnly(['page', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'])
+          && str(s, 'page') && str(s, 'utm_source') && str(s, 'utm_medium')
+          && str(s, 'utm_campaign') && str(s, 'utm_content') && str(s, 'utm_term');
+      }
+
+      allow read: if false;
+
+      allow create: if request.auth != null
+        && token.matches('^[a-f0-9]{32}$')
+        && request.resource.data.keys().hasAll(['email', 'categories', 'source', 'consentAt', 'unsubscribed'])
+        && request.resource.data.keys().hasOnly(['email', 'categories', 'source', 'consentAt', 'unsubscribed', 'participant'])
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 254
+        && request.resource.data.email == request.resource.data.email.lower()
+        && request.resource.data.email.matches('^[^@ ]+@[^@ ]+[.][^@ ]{2,}$')
+        && request.resource.data.categories is list
+        && request.resource.data.categories.size() >= 1
+        && request.resource.data.categories.size() <= 2
+        && request.resource.data.categories.hasOnly(['exercise', 'english'])
+        && validSource(request.resource.data.source)
+        && request.resource.data.consentAt == request.time
+        && request.resource.data.unsubscribed == false
+        && str(request.resource.data, 'participant');
+
+      allow update: if request.auth != null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['unsubscribed', 'unsubscribedAt'])
+        && request.resource.data.unsubscribed == true
+        && request.resource.data.unsubscribedAt == request.time;
+
+      allow delete: if false;
+    }
   }
 }
