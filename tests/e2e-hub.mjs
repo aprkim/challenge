@@ -47,7 +47,7 @@ try {
   assert.equal(new URL(page.url()).pathname, '/'); // no redirect into a season
   assert.equal(await page.getAttribute('html', 'lang'), 'ko');
   assert.equal(await page.textContent('h1'), '오늘도 했다.');
-  assert.equal(await page.textContent('.hero .lead'), 'April과 같이 하는 챌린지예요. 지금은 운동, 곧 영어도.');
+  assert.equal(await page.textContent('.hero .lead'), 'April과 함께하는 영어와 운동 챌린지!');
   assert.equal(await page.getAttribute('.wordmark', 'href'), 'https://aprkim.com');
   let live = page.locator('#live .season');
   assert.equal(await live.count(), 1); // hidden seasons are not listed
