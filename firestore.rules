@@ -58,7 +58,7 @@ service cloud.firestore {
       // Only the owner, signed in with Google on /admin/, can read the list.
       // The id below is a Firebase Auth user id (shown on /admin/ after signing in), not a secret.
       function isOwner() {
-        return request.auth != null && request.auth.uid in ['owner-uid-not-set'];
+        return request.auth != null && request.auth.uid in ['uofq9YYwTGX3StHLnjNQL3pfmKn2'];
       }
       allow read: if isOwner();
 
