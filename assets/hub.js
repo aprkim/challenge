@@ -12,14 +12,19 @@ function el(tag, cls, text) {
   return e;
 }
 
+// A season's check-in screen has no login, so the hub only links to seasons marked
+// `protected` (ones that need a join code). Others are shown as information only; their
+// participants use the link shared in the group chat.
 function card(c, today, cta, live) {
-  const a = el('a', live ? 'season is-live' : 'season');
-  a.href = `/${c.category}/${c.slug}`;
+  const open = c.protected === true;
+  const a = el(open ? 'a' : 'div', live ? 'season is-live' : 'season');
+  if (open) a.href = `/${c.category}/${c.slug}`;
   const top = el('div', 'season-top');
   top.append(el('span', 'chip', categoryLabel(c.category)), el('span', 'season-note', seasonNote(c, today)));
   a.append(top, el('b', 'season-title', c.title),
     el('span', 'season-meta', `${koRange(c)} · 주 ${c.weekly_target}회 · 목표 ${c.goal}회`));
-  if (cta) a.append(el('span', 'btn season-cta', cta));
+  if (open && cta) a.append(el('span', 'btn season-cta', cta));
+  else if (!open && live) a.append(el('span', 'season-where', '카톡방에서 진행 중이에요.'));
   return a;
 }
 

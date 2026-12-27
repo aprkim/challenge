@@ -106,3 +106,4 @@ input[type=email]:focus { outline: none; border-color: var(--accent); }
 .season.is-live { border-color: var(--accent); }
 .card h2 { margin: 0; font-size: 19px; color: var(--ink); }
 .card p { margin: 6px 0 0; font-size: 15px; color: var(--muted); }
+.season-where { display: block; margin-top: 12px; font-size: 14.5px; color: var(--muted); }

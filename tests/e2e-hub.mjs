@@ -35,8 +35,7 @@ try {
   assert.ok(!requests.some((u) => /firebase|app\.js|api\.js/.test(u)), 'hub loads no Firebase or check-in code');
   const live = page.locator('#live .season');
   assert.equal(await live.count(), 1); // the hidden test season is not listed
-  assert.equal(await live.getAttribute('href'), '/exercise/3');
-  assert.match(await live.innerText(), /운동\s+4일 남았어요\s+연말 6주 챌린지\s+11월 20일 ~ 12월 31일 · 주 4회 · 목표 24회\s+체크인하러 가기/);
+  assert.match(await live.innerText(), /운동\s+4일 남았어요\s+연말 6주 챌린지\s+11월 20일 ~ 12월 31일 · 주 4회 · 목표 24회\s+카톡방에서 진행 중이에요\./);
   assert.ok(await page.locator('#upcoming').isHidden());
   assert.ok(await page.locator('#ended').isHidden());
   assert.ok(await page.locator('#empty').isHidden());
@@ -44,12 +43,14 @@ try {
   if (shots) await page.screenshot({ path: `${shots}/hub-1-live.png`, fullPage: true });
   step('/ stays on the hub (200, Korean, hero copy) and lists season 3 as in progress, not the hidden test');
 
-  await live.click();
-  await page.waitForURL('**/exercise/3');
-  step('the season card opens /exercise/3');
+  // No login on the check-in screen, so the hub must not lead strangers into it.
+  assert.equal(await page.locator('main a[href*="/exercise"]').count(), 0);
+  assert.equal(await live.evaluate((e) => e.tagName), 'DIV');
+  assert.deepEqual(await page.locator('main a').evaluateAll((as) => as.map((a) => a.getAttribute('href'))), ['/notify/?utm_source=hub']);
+  step('the season card is information only: the hub has no link into the check-in screen');
 
   ({ page } = await open('2026-11-19'));
-  assert.match(await page.locator('#upcoming .season').innerText(), /내일 시작해요[\s\S]*자세히 보기/);
+  assert.match(await page.locator('#upcoming .season').innerText(), /내일 시작해요/);
   assert.ok(await page.locator('#live').isHidden());
   step('the day before the start it is listed under upcoming');
 
