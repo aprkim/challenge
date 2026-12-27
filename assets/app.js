@@ -1,14 +1,16 @@
 import * as api from './api.js';
 import { buildCalendar, countIn, monthDay, pickCurrent, progress, todayLocal } from './dates.js';
+import { koDate, koRange, seasonState } from './seasons.js';
 
 const app = document.getElementById('app');
 const toastEl = document.getElementById('toast');
 
 const state = {
-  view: 'loading', // loading | error | notfound | welcome | app
+  view: 'loading', // loading | error | notfound | welcome | app | ended
   errorMsg: '',
   category: '',
   challenge: null,
+  other: null, // another season in this category that is running or coming up, shown on the ended screen
   key: '', // Firestore key, e.g. 'exercise-03'
   participants: [], // [{ id, name, dates: Set }], live from Firestore
   meId: null,
@@ -93,6 +95,51 @@ function viewWelcome() {
     <div class="cta-wrap">
       <button type="button" class="cta" data-action="continue" ${picked ? '' : 'disabled'} data-focus="continue">${picked ? `Continue as ${esc(picked.name)}` : 'Pick your name to start'}</button>
       <div class="footnote">Checking in is optional. It's just for the fun of it.</div>
+    </div>
+  </main>`;
+}
+
+/**
+ * Results screen. Shown from the day after the season's last day, worked out from the dates
+ * every time; nothing is stored. Read-only: no name picking, no check-in buttons.
+ */
+function viewEnded() {
+  const c = state.challenge;
+  const people = state.participants.map((p) => ({ p, n: countIn(c, datesFor(p)) }));
+  const total = people.reduce((sum, x) => sum + x.n, 0);
+  const finishers = people.filter((x) => x.n >= c.goal);
+  const mine = people.find((x) => x.p.id === readIdentity());
+  const o = state.other;
+  const today = todayLocal();
+  const q = `c=${encodeURIComponent(c.category)}&utm_source=season-end&utm_campaign=${encodeURIComponent(state.key)}`;
+  return `
+  <main class="page welcome ended">
+    <div class="intro">
+      <div class="eyebrow">${esc(c.community_label)}</div>
+      <h1>${esc(c.title)}</h1>
+      <div class="meta">${koRange(c)} · 끝난 챌린지예요</div>
+    </div>
+    <div class="summary">
+      <div class="label">다 같이 해냈어요</div>
+      <div class="total">${total}번</div>
+      <div class="sub">${people.length}명 참여 · ${finishers.length}명 목표 달성</div>
+    </div>
+    ${mine ? `<div class="mine"><b>${esc(mine.p.name)}</b>님은 ${mine.n}번 했어요.${mine.n >= c.goal ? ' 목표 달성!' : ''}</div>` : ''}
+    <div class="section">
+      <div class="section-title">목표 ${c.goal}번을 달성한 사람들</div>
+      ${finishers.length
+        ? `<ul class="finishers">${finishers.map((x) => `<li>${esc(x.p.name)}</li>`).join('')}</ul>`
+        : '<div class="footnote left">이번에는 목표를 달성한 사람이 없어요.</div>'}
+    </div>
+    ${o ? `
+    <div class="section">
+      <div class="section-title">${o.start_date > today ? '다음 시즌' : '지금 진행 중인 시즌'}</div>
+      <div class="next"><b>${esc(o.title)}</b><span>${o.start_date > today ? `${koDate(o.start_date)}에 시작해요` : koRange(o)}</span></div>
+    </div>` : ''}
+    <div class="notify">
+      <div class="section-title">다음 챌린지 알림 받기</div>
+      <div class="footnote left">챌린지 열릴 때만 메일을 보내요.</div>
+      <a class="cta" href="/notify/?${q}">알림 받기</a>
     </div>
   </main>`;
 }
@@ -203,7 +250,13 @@ function viewApp() {
 function render() {
   const focusKey = document.activeElement?.dataset?.focus;
   const draft = document.getElementById('newname')?.value;
+  // A season that ends while the page is open (or was left open overnight) flips to results.
+  if (state.challenge && (state.view === 'welcome' || state.view === 'app') && seasonState(state.challenge, todayLocal()) === 'ended') {
+    state.view = 'ended';
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  }
   if (state.view === 'welcome') app.innerHTML = viewWelcome();
+  else if (state.view === 'ended') app.innerHTML = viewEnded();
   else if (state.view === 'app') app.innerHTML = viewApp();
   else app.innerHTML = viewState();
   const input = document.getElementById('newname');
@@ -276,7 +329,9 @@ function toggle(date) {
 
 function onParticipants(list) {
   state.participants = list;
-  if (state.view === 'loading') {
+  if (state.view === 'loading' && seasonState(state.challenge, todayLocal()) === 'ended') {
+    state.view = 'ended';
+  } else if (state.view === 'loading') {
     const saved = readIdentity();
     if (saved && list.some((p) => p.id === saved)) {
       state.meId = saved;
@@ -321,6 +376,10 @@ async function boot() {
     const challenge = all.find((c) => c.slug === slug);
     if (!challenge) { state.view = 'notfound'; render(); return; }
     state.challenge = challenge;
+    const today = todayLocal();
+    const others = all.filter((c) => c !== challenge && !c.hidden && seasonState(c, today) !== 'ended')
+      .sort((a, b) => (a.start_date < b.start_date ? -1 : 1));
+    state.other = others[0] || null;
     state.key = api.challengeKey(challenge);
     document.title = challenge.title;
     unsubscribe = await api.subscribe(state.key, onParticipants, () => {
@@ -339,6 +398,7 @@ app.addEventListener('click', (e) => {
   const el = e.target.closest('[data-action]');
   if (!el || el.disabled) return;
   const action = el.dataset.action;
+  if (state.view === 'ended') { if (action === 'retry') boot(); return; }
   if (action === 'pick') { state.picked = el.dataset.id; state.joinError = ''; render(); }
   else if (action === 'continue' && state.picked) enterApp(state.picked);
   else if (action === 'toggle') toggle(el.dataset.date);
@@ -360,7 +420,7 @@ window.addEventListener('hashchange', () => {
 
 // Data is live; re-render on return so "today" moves forward after midnight.
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && state.view === 'app') render();
+  if (document.visibilityState === 'visible' && (state.view === 'app' || state.view === 'welcome')) render();
 });
 
 boot();

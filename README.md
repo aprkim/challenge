@@ -3,6 +3,7 @@
 Mobile-first check-in app for community challenges. Static HTML/CSS/JS with no build step, hosted on **GitHub Pages**. Data lives in **Firestore in its own Firebase project, `lihallc-challenge`** (free Spark plan), with anonymous sign-in.
 
 - `/exercise/3`: a challenge from `challenges.json`. Numeric slugs have no leading zeros; `/exercise/03` and `/exercise/003` redirect to `/exercise/3`.
+- A season page has three states worked out from its dates on every visit, never stored: check-in while it runs (through the bonus day), and read-only results from the day after (totals, how many reached the goal, finisher names, a link to `/notify/`).
 - `/exercise`: redirects to the current challenge (the latest one that has started, else the next one to start)
 - `/`: the hub (`index.html`). Lists in-progress, upcoming and past challenges from `challenges.json` by date, with a link to the signup page. It loads no Firebase.
 - `/notify/`: email signup for upcoming challenges. Visitors tick 운동, 영어 or both. `?c=exercise` or `?c=english` preselects one; `utm_*` params are saved with the signup.

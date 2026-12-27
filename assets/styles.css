@@ -315,3 +315,14 @@ a { color: var(--primary); }
   .ring .bar, .progress-card { transition: none; }
   .spinner { animation-duration: 2s; }
 }
+
+/* ---------- Ended (results) ---------- */
+.ended { min-height: 0; }
+.ended .mine { background: var(--me-bg); border: 1px solid var(--me-border); border-radius: 14px; padding: 14px 16px; font-size: 15px; }
+.finishers { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.finishers li { background: var(--sage-card); border: 1px solid var(--sage-card-border); color: var(--sage-pill-text); border-radius: 999px; padding: 7px 14px; font-size: 15px; font-weight: 600; }
+.footnote.left { text-align: left; }
+.ended .next { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; font-size: 15px; }
+.ended .next span { font-size: 13px; color: var(--muted); }
+.ended .notify { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 8px; }
+.ended .notify .cta { margin-top: 8px; text-decoration: none; }

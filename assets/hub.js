@@ -1,6 +1,6 @@
 // /: the hub. Lists seasons from /challenges.json by state. No Firebase here, so it loads fast.
 import { todayLocal } from './dates.js';
-import { categoryLabel, groupSeasons, koRange, seasonNote } from './seasons.js';
+import { categoryLabel, groupSeasons, koRange, seasonNote, seasonState } from './seasons.js';
 
 const $ = (id) => document.getElementById(id);
 $('year').textContent = new Date().getFullYear();
@@ -13,10 +13,10 @@ function el(tag, cls, text) {
 }
 
 // A season's check-in screen has no login, so the hub only links to seasons marked
-// `protected` (ones that need a join code). Others are shown as information only; their
-// participants use the link shared in the group chat.
+// `protected` (ones that need a join code) and to ended ones, whose page is read-only results.
+// Others are shown as information only; their participants use the link shared in the group chat.
 function card(c, today, cta, live) {
-  const open = c.protected === true;
+  const open = c.protected === true || seasonState(c, today) === 'ended';
   const a = el(open ? 'a' : 'div', live ? 'season is-live' : 'season');
   if (open) a.href = `/${c.category}/${c.slug}`;
   const top = el('div', 'season-top');
@@ -41,7 +41,7 @@ async function load() {
     const g = groupSeasons(await res.json(), today);
     fill('live', g.live, today, '체크인하러 가기');
     fill('upcoming', g.upcoming, today, '자세히 보기');
-    fill('ended', g.ended, today, '');
+    fill('ended', g.ended, today, '결과 보기');
     $('empty').hidden = g.live.length + g.upcoming.length > 0;
     $('error').hidden = true;
   } catch {

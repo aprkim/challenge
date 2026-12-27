@@ -38,6 +38,9 @@ createServer(async (req, res) => {
     const t = todayLocal();
     list.push({ category: 'test', slug: 't1', community_label: '오늘도 했다', title: '테스트 챌린지',
       start_date: addDays(t, -25), end_date: addDays(t, 16), bonus_date: addDays(t, 17), goal: 24, weekly_target: 4 });
+    // And one that ended ten days ago, for the results screen.
+    list.push({ category: 'test', slug: 't0', community_label: '오늘도 했다', title: '지난 테스트 챌린지',
+      start_date: addDays(t, -40), end_date: addDays(t, -10), goal: 3, weekly_target: 4 });
     return send(200, 'challenges.json', JSON.stringify(list));
   }
 

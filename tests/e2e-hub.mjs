@@ -60,6 +60,8 @@ try {
   assert.ok(await page.locator('#live').isHidden());
   assert.ok(!(await page.locator('#empty').isHidden()));
   assert.match(await page.locator('#ended .season').innerText(), /끝난 챌린지예요\s+연말 6주 챌린지/);
+  assert.equal(await page.getAttribute('#ended a.season', 'href'), '/exercise/3'); // results are read-only, so this one is a link
+  assert.match(await page.locator('#ended .season').innerText(), /결과 보기/);
   if (shots) await page.screenshot({ path: `${shots}/hub-2-ended-dark.png`, fullPage: true });
   step('live through the Jan 1 bonus day; from Jan 2 it moves to past challenges and the empty note shows');
 
