@@ -80,6 +80,22 @@ function viewState() {
   return `<main class="state"><p>${esc(state.errorMsg || '챌린지를 불러오지 못했어요.')}</p><button class="btn btn-ghost" data-action="retry">다시 시도하기</button></main>`;
 }
 
+/** A protected season asks once per device for the code shared in the group chat. */
+function viewCode() {
+  return `
+  <main class="page welcome">
+    ${seasonHead(state.challenge)}
+    <form class="join" data-action="code" novalidate>
+      <label for="code">참여 코드를 입력하세요</label>
+      <p class="join-note">카톡방에 올라온 코드예요. 이 기기에서는 한 번만 넣으면 돼요.</p>
+      <input id="code" name="code" type="text" placeholder="참여 코드" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" data-keep="code" data-focus="code">
+      ${state.joinError ? `<div class="field-error" role="alert">${esc(state.joinError)}</div>` : ''}
+      <button type="submit" class="btn cta" ${state.joining ? 'disabled' : ''}>${state.joining ? '확인하는 중…' : '들어가기'}</button>
+    </form>
+    <a class="text-link" href="/">다른 챌린지 보기</a>
+  </main>`;
+}
+
 function viewWelcome() {
   const c = state.challenge;
   const picked = state.participants.find((p) => p.id === state.picked);
@@ -271,6 +287,7 @@ function render() {
   }
   if (state.view === 'welcome') app.innerHTML = viewWelcome();
   else if (state.view === 'ended') app.innerHTML = viewEnded();
+  else if (state.view === 'code') app.innerHTML = viewCode();
   else if (state.view === 'app') app.innerHTML = viewApp();
   else app.innerHTML = viewState();
   document.body.classList.toggle('has-nav', state.view === 'app');
@@ -380,6 +397,32 @@ function parsePath() {
 
 let unsubscribe = null;
 
+async function listen() {
+  unsubscribe = await api.subscribe(state.key, onParticipants, () => {
+    state.view = 'error';
+    state.errorMsg = '챌린지를 불러오지 못했어요. 연결을 확인해 주세요.';
+    render();
+  });
+}
+
+async function submitCode(form) {
+  state.joining = true;
+  state.joinError = '';
+  render();
+  try {
+    const ok = await api.enterCode(state.key, form.code.value);
+    state.joining = false;
+    if (!ok) { state.joinError = '코드가 맞지 않아요. 카톡방에서 다시 확인해 주세요.'; render(); return; }
+    state.view = 'loading';
+    render();
+    await listen();
+  } catch {
+    state.joining = false;
+    state.joinError = '확인하지 못했어요. 연결을 확인하고 다시 시도해 주세요.';
+    render();
+  }
+}
+
 async function boot() {
   state.view = 'loading';
   render();
@@ -408,11 +451,23 @@ async function boot() {
     state.other = others[0] || null;
     state.key = api.challengeKey(challenge);
     document.title = `${challenge.title} · 오늘도 했다`;
-    unsubscribe = await api.subscribe(state.key, onParticipants, () => {
-      state.view = 'error';
-      state.errorMsg = '챌린지를 불러오지 못했어요. 연결을 확인해 주세요.';
-      render();
-    });
+    // A protected season needs its join code once per device. A link from the group chat can
+    // carry it (?code=...), so most people never type it. Results are open to everyone.
+    if (challenge.protected && seasonState(challenge, today) !== 'ended' && !(await api.isMember(state.key))) {
+      const url = new URL(location.href);
+      const fromLink = url.searchParams.get('code');
+      if (fromLink) {
+        url.searchParams.delete('code');
+        history.replaceState(null, '', url.pathname + url.search + url.hash);
+      }
+      if (!fromLink || !(await api.enterCode(state.key, fromLink))) {
+        state.joinError = fromLink ? '링크의 코드가 맞지 않아요. 카톡방에서 다시 확인해 주세요.' : '';
+        state.view = 'code';
+        render();
+        return;
+      }
+    }
+    await listen();
   } catch {
     state.view = 'error';
     state.errorMsg = '챌린지를 불러오지 못했어요. 연결을 확인해 주세요.';
@@ -433,9 +488,12 @@ app.addEventListener('click', (e) => {
 });
 
 app.addEventListener('submit', (e) => {
-  if (e.target.dataset.action !== 'join') return;
+  const action = e.target.dataset.action;
+  if (action !== 'join' && action !== 'code') return;
   e.preventDefault();
-  if (!state.joining) join(e.target);
+  if (state.joining) return;
+  if (action === 'code') submitCode(e.target);
+  else join(e.target);
 });
 
 window.addEventListener('hashchange', () => {

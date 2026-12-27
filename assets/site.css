@@ -146,3 +146,4 @@ input[type=email]:focus { outline: none; border-color: var(--accent); }
 .form-done { display: flex; flex-direction: column; gap: 2px; margin-top: 14px; padding: 14px 16px; border-radius: 12px; background: var(--bg); border: 1.5px solid var(--line); font-size: 15px; color: var(--muted); }
 .form-done b { color: var(--ink); }
 .text-link { display: flex; align-items: center; justify-content: center; min-height: 48px; font-size: 15px; font-weight: 600; color: var(--accent); }
+.nform select, .nform input[type=text] { min-height: 48px; padding: 0 18px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--ink); font: inherit; font-size: 16px; }

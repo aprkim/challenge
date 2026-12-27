@@ -6,7 +6,7 @@ import {
   getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut, connectAuthEmulator,
 } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
 import {
-  getFirestore, connectFirestoreEmulator, collection, getDocs,
+  getFirestore, connectFirestoreEmulator, collection, doc, getDocs, serverTimestamp, writeBatch,
 } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
 import { FIREBASE_CONFIG, EMULATOR } from '/config.js';
 
@@ -82,8 +82,10 @@ async function load(user) {
     show('denied', false);
     show('list', true);
     render();
+    loadSeasons();
   } catch (e) {
     show('list', false);
+    show('codes', false);
     if (e?.code === 'permission-denied') {
       $('uid').textContent = user.uid;
       show('denied', true);
@@ -97,7 +99,7 @@ async function load(user) {
 onAuthStateChanged(auth, (user) => {
   if (user) return load(user);
   people = [];
-  for (const id of ['list', 'denied', 'signout']) show(id, false);
+  for (const id of ['list', 'denied', 'signout', 'codes']) show(id, false);
   show('signin', true);
   $('status').textContent = 'April만 볼 수 있는 페이지예요.';
 });
@@ -129,4 +131,46 @@ $('csv').addEventListener('click', () => {
   a.download = `subscribers-${day(Date.now())}.csv`;
   a.click();
   URL.revokeObjectURL(a.href);
+});
+
+// Join codes for seasons marked `protected` in challenges.json. Saving one closes that season
+// to anyone who has not entered a code (firestore.rules does the enforcing).
+async function showCodes() {
+  const key = $('code-season').value;
+  if (!key) return;
+  const [category, slug] = key.split(/-(.*)/);
+  try {
+    const codes = (await getDocs(collection(db, 'challenges', key, 'codes'))).docs.map((d) => d.id);
+    $('code-status').textContent = codes.length ? `지금 코드: ${codes.join(', ')}` : '아직 코드가 없어요. 누구나 체크인할 수 있는 상태예요.';
+    $('code-link').hidden = !codes.length;
+    if (codes.length) $('code-link').textContent = `${location.origin}/${category}/${slug}/?code=${codes[codes.length - 1]}`;
+  } catch { $('code-status').textContent = '코드를 불러오지 못했어요.'; }
+}
+
+async function loadSeasons() {
+  try {
+    const list = (await (await fetch('/challenges.json', { cache: 'no-store' })).json()).filter((c) => c.protected);
+    show('codes', list.length > 0);
+    $('code-season').replaceChildren(...list.map((c) => {
+      const o = el('option', '', `${LABELS[c.category] || c.category} · ${c.title}`);
+      o.value = `${c.category}-${c.slug}`;
+      return o;
+    }));
+    showCodes();
+  } catch { show('codes', false); }
+}
+$('code-season').addEventListener('change', showCodes);
+$('code-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const key = $('code-season').value;
+  const code = $('code-value').value.trim().toLowerCase();
+  if (!/^[a-z0-9]{4,20}$/.test(code)) { $('code-status').textContent = '영문 소문자와 숫자로 4~20자여야 해요.'; return; }
+  try {
+    const batch = writeBatch(db);
+    batch.set(doc(db, 'challenges', key, 'gate', 'on'), { on: true, updatedAt: serverTimestamp() });
+    batch.set(doc(db, 'challenges', key, 'codes', code), { createdAt: serverTimestamp() });
+    await batch.commit();
+    $('code-value').value = '';
+    await showCodes();
+  } catch { $('code-status').textContent = '저장하지 못했어요. 로그인한 계정을 확인해 주세요.'; }
 });

@@ -22,6 +22,12 @@ body.has-nav .wrap { padding-bottom: calc(var(--nav-h) + 24px + env(safe-area-in
 .name-btn[aria-pressed='true'] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 .join { display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: var(--radius); background: var(--soft); }
 .join label { font-size: 15px; font-weight: 700; }
+.join-note { margin: -6px 0 0; font-size: 13.5px; color: var(--muted); }
+.join > input {
+  height: 48px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--bg); padding: 0 18px;
+  font-size: 16px; color: var(--ink); -webkit-appearance: none; appearance: none;
+}
+.join > input:focus { outline: none; border-color: var(--accent); }
 .join-row { display: flex; gap: 8px; }
 .join-row input {
   flex: 1; min-width: 0; height: 48px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--bg); padding: 0 18px;

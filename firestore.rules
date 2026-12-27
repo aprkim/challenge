@@ -5,6 +5,37 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // The owner, signed in with Google on /admin/. The id is a Firebase Auth user id
+    // (shown on /admin/ after signing in), not a secret.
+    function isOwner() {
+      return request.auth != null && request.auth.uid in ['uofq9YYwTGX3StHLnjNQL3pfmKn2'];
+    }
+
+    // Join codes. A season is closed to strangers when challenges/{key}/gate/on exists.
+    // Then only people who entered one of its codes (challenges/{key}/codes/{code}) can join
+    // or check in. Entering a code writes challenges/{key}/members/{their user id}.
+    // Seasons without a gate document work as before.
+    function allowedIn(key) {
+      return !exists(/databases/$(database)/documents/challenges/$(key)/gate/on)
+        || exists(/databases/$(database)/documents/challenges/$(key)/members/$(request.auth.uid));
+    }
+    match /challenges/{challengeKey}/gate/{id} {
+      allow read, write: if isOwner();
+    }
+    match /challenges/{challengeKey}/codes/{code} {
+      allow read, write: if isOwner(); // nobody else can list or look up codes
+    }
+    match /challenges/{challengeKey}/members/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['code', 'joinedAt'])
+        && request.resource.data.code is string
+        && request.resource.data.code.matches('^[a-z0-9]{4,20}$')
+        && exists(/databases/$(database)/documents/challenges/$(challengeKey)/codes/$(request.resource.data.code))
+        && request.resource.data.joinedAt == request.time;
+      allow update, delete: if false;
+    }
+
     // challenges/{category-slug}/participants/{lowercased name}
     //   { name, createdAt, dates: ['YYYY-MM-DD', ...] }
     // No login: visitors are anonymous Firebase users. Anyone in can read the board,
@@ -21,6 +52,7 @@ service cloud.firestore {
       allow read: if request.auth != null;
 
       allow create: if request.auth != null
+        && allowedIn(challengeKey)
         && challengeKey.matches('^[a-z0-9]+-[a-z0-9]+$')
         && request.resource.data.keys().hasOnly(['name', 'createdAt', 'dates'])
         && validName(request.resource.data.name)
@@ -29,6 +61,7 @@ service cloud.firestore {
         && request.resource.data.dates == [];
 
       allow update: if request.auth != null
+        && allowedIn(challengeKey)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['dates'])
         && request.resource.data.dates is list
         && request.resource.data.dates.size() <= 100
@@ -56,10 +89,6 @@ service cloud.firestore {
       }
 
       // Only the owner, signed in with Google on /admin/, can read the list.
-      // The id below is a Firebase Auth user id (shown on /admin/ after signing in), not a secret.
-      function isOwner() {
-        return request.auth != null && request.auth.uid in ['uofq9YYwTGX3StHLnjNQL3pfmKn2'];
-      }
       allow read: if isOwner();
 
       allow create: if request.auth != null

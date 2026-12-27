@@ -71,3 +71,12 @@ Run `npm run build` after changing any page, anything in `assets/`, or `challeng
 - The site address is read from `SITE_URL` if set, otherwise from the `CNAME` file. It is not written anywhere else.
 - `npm test` fails if the built pages are stale.
 - `node scripts/make-og.mjs` redraws the link-preview image `assets/og.png`.
+
+## Join codes
+
+A season with `"protected": true` in `challenges.json` asks each device once for a join code. The hub links to protected seasons; other live seasons are shown as information only.
+
+- Set the code on `/admin/` (참여 코드). Saving one closes that season: only people who entered a code can join or check in. `firestore.rules` enforces this, not just the screen.
+- Share the link `/admin/` shows (`/english/1/?code=...`) in the group chat, so nobody has to type the code.
+- Seasons without a saved code work as before. Results of ended seasons are open to everyone.
+- Stored in Firestore under `challenges/{key}/gate/on`, `codes/{code}` and `members/{user id}`.

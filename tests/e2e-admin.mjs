@@ -106,6 +106,22 @@ try {
   assert.match(csv, /"gone@example.com","english","2026-12-27","unsubscribed"/);
   step('CSV download has one line per person with status');
 
+  // Join codes: the owner sets one for a protected season; that closes it to everyone else.
+  await p.locator('#codes').waitFor();
+  assert.match(await p.textContent('#code-season'), /코드 테스트 챌린지/);
+  assert.match(await p.textContent('#code-status'), /아직 코드가 없어요/);
+  await p.fill('#code-value', 'Hi!');
+  await p.click('#code-form button');
+  assert.equal(await p.textContent('#code-status'), '영문 소문자와 숫자로 4~20자여야 해요.');
+  await p.fill('#code-value', 'Thanks2027');
+  await p.click('#code-form button');
+  await p.getByText('지금 코드: thanks2027').waitFor();
+  assert.match(await p.textContent('#code-link'), /\/test\/t2\/\?code=thanks2027$/);
+  const DOCS = 'http://localhost:8085/v1/projects/demo-challenge/databases/(default)/documents/challenges/test-t2';
+  assert.equal((await fetch(`${DOCS}/gate/on`, { headers: owner })).status, 200);
+  assert.equal((await fetch(`${DOCS}/codes/thanks2027`, { headers: owner })).status, 200);
+  step('owner saves a join code for a protected season and gets the link to share');
+
   // The public pages still use their own anonymous session and still cannot read the list.
   const pub = await ctx.newPage();
   await pub.goto(BASE + '/notify/');
