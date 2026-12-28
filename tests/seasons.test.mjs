@@ -26,8 +26,8 @@ test('Korean dates and status notes', () => {
   assert.equal(categoryLabel('english', 'en'), 'English');
   assert.equal(koMeta({ start_date: '2027-01-01', end_date: '2027-01-14', weekly_target: 7, goal: 14 }), '1월 1일 ~ 1월 14일 · 매일 · 목표 14회');
   assert.equal(seasonWeeks(s3), 6);
-  assert.equal(seasonNote(s3, '2026-11-19'), '내일 시작해요');
-  assert.equal(seasonNote(s3, '2026-11-10'), '10일 뒤에 시작해요');
+  assert.equal(seasonNote(s3, '2026-11-19'), '내일 시작');
+  assert.equal(seasonNote(s3, '2026-11-10'), '10일 뒤에 시작');
   assert.equal(seasonNote(s3, '2026-12-27'), '4일 남았어요');
   assert.equal(seasonNote(s3, '2026-12-31'), '오늘이 마지막 날이에요');
   assert.equal(seasonNote(s3, '2027-01-01'), '보너스 데이예요');

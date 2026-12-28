@@ -56,7 +56,7 @@ export function seasonNote(c, today, lang = 'ko') {
   }
   if (state === 'upcoming') {
     const n = diffDays(today, c.start_date);
-    return n === 1 ? '내일 시작해요' : `${n}일 뒤에 시작해요`;
+    return n === 1 ? '내일 시작' : `${n}일 뒤에 시작`;
   }
   if (state === 'live') {
     const n = diffDays(today, c.end_date);

@@ -49,7 +49,7 @@ try {
   assert.equal(await a.textContent('.howto .btn'), '카톡방 들어가기');
   await a.goto(URL4);
   await a.getByText('출석부에 닉네임을 올려 주세요').waitFor();
-  assert.match(await a.locator('.intro').innerText(), /운동\s+14일 뒤에 시작해요\s+새해 4주 챌린지\s+1월 11일 ~ 2월 7일 · 주 4회 · 목표 16회/);
+  assert.match(await a.locator('.intro').innerText(), /운동\s+14일 뒤에 시작\s+새해 4주 챌린지\s+1월 11일 ~ 2월 7일 · 주 4회 · 목표 16회/);
   assert.equal(await a.getAttribute('#newname', 'placeholder'), '카톡방에서 쓰는 닉네임');
   assert.equal((await a.textContent('.join-note')).replace(/\u00a0/g, ' '), '실명이 아니어도 돼요. 카톡방 닉네임과 같게 해 주세요.');
   assert.deepEqual(await a.locator('main button').allTextContents(), ['등록하기']);

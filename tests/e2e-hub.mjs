@@ -61,8 +61,8 @@ try {
 
   const up = page.locator('#upcoming .season');
   assert.equal(await up.count(), 2); // English on Jan 1, exercise season 4 on Jan 11; hidden seasons are not listed
-  assert.match(await up.first().innerText(), /영어\s+5일 뒤에 시작해요\s+영어로 쓰는 감사일기\s+1월 1일 ~ 1월 14일 · 매일 · 목표 14회\s+카톡방 들어가기$/);
-  assert.match(await up.nth(1).innerText(), /운동\s+15일 뒤에 시작해요\s+.+\s+1월 11일 ~ 2월 7일 · 주 4회 · 목표 16회\s+카톡방 들어가기$/);
+  assert.match(await up.first().innerText(), /영어\s+5일 뒤에 시작\s+영어로 쓰는 감사일기\s+1월 1일 ~ 1월 14일 · 매일 · 목표 14회\s+카톡방 들어가기$/);
+  assert.match(await up.nth(1).innerText(), /운동\s+15일 뒤에 시작\s+.+\s+1월 11일 ~ 2월 7일 · 주 4회 · 목표 16회\s+카톡방 들어가기$/);
   // People join in the open chat: the button goes there in a new tab, and the card itself is not a link.
   assert.equal(await page.locator('#upcoming a.season').count(), 0);
   assert.deepEqual(await page.locator('#upcoming .season a.btn').evaluateAll((els) => els.map((e) => [e.href, e.target])), [['https://open.kakao.com/o/g3wLO8wf', '_blank'], ['https://open.kakao.com/o/gJPOtxxi', '_blank']]);
@@ -133,7 +133,7 @@ try {
   step('inline signup on the hub stores the email with utm_source=hub and shows the confirmation');
 
   ({ page } = await open('2026-11-19'));
-  assert.match(await page.locator('#upcoming .season').first().innerText(), /내일 시작해요/); // soonest first
+  assert.match(await page.locator('#upcoming .season').first().innerText(), /내일 시작/); // soonest first
   assert.equal(await page.locator('#upcoming .season').first().evaluate((e) => e.tagName), 'DIV'); // season 3 has no join code: information only
   assert.ok(await page.locator('#live').isHidden());
   step('the day before the start it is listed under upcoming');
