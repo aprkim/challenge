@@ -163,6 +163,46 @@ try {
   assert.equal(await sheet('test-t3'), 0);
   assert.equal(await sheet('test-t1'), 1); // other seasons are untouched
   assert.ok(await p.locator('#reset-go').isDisabled());
+  // Rename: check-ins move to the new nickname and the old one is gone.
+  const sheetOf = (key) => fetch(`http://localhost:8085/v1/projects/demo-challenge/databases/(default)/documents/challenges/${key}/participants`, { headers: owner }).then((r) => r.json())
+    .then((j) => Object.fromEntries((j.documents || []).map((d) => [d.name.split('/').pop(), [d.fields.name.stringValue, (d.fields.dates.arrayValue.values || []).map((v) => v.stringValue).sort().join(',')]])));
+  const DATES = ['2026-12-20', '2026-12-22', '2026-12-25'];
+  assert.ok((await fetch('http://localhost:8085/v1/projects/demo-challenge/databases/(default)/documents/challenges/test-t1/participants?documentId=oldname', { method: 'POST', headers: owner, body: JSON.stringify({ fields: { name: { stringValue: 'OldName' }, createdAt: { timestampValue: '2026-12-01T00:00:00Z' }, dates: { arrayValue: { values: DATES.map((stringValue) => ({ stringValue })) } } } }) })).ok);
+  await p.reload();
+  await p.locator('#rename').waitFor();
+  await p.selectOption('#rename-season', 'test-t1');
+  await p.locator('#rename-from option[value="oldname"]').waitFor({ state: 'attached' });
+  assert.equal(await p.textContent('#rename-from option[value="oldname"]'), 'OldName (3번)');
+  await p.selectOption('#rename-from', 'oldname');
+  await p.fill('#rename-to', 'oldname');
+  await p.click('#rename-go');
+  await p.getByText('지금 닉네임과 같아요. 대소문자만 바꾸는 건 안 돼요.').waitFor();
+  await p.fill('#rename-to', ' 새이름 ');
+  // The question comes after a read, so wait for it rather than registering a handler up front.
+  const asked = async () => { const d = p.waitForEvent('dialog'); await p.click('#rename-go'); return d; };
+  await (await asked()).dismiss();
+  await p.locator('#rename-go:not(:disabled)').waitFor();
+  assert.ok('oldname' in await sheetOf('test-t1')); // cancelled: nothing changed
+  let q = await asked();
+  assert.match(q.message(), /"OldName" → "새이름"\n체크 3번/);
+  await q.accept();
+  await p.getByText('바꿨어요: OldName → 새이름').waitFor();
+  let roster = await sheetOf('test-t1');
+  assert.ok(!('oldname' in roster));
+  assert.deepEqual(roster['새이름'], ['새이름', DATES.join(',')]);
+  assert.ok('real' in roster); // others untouched
+  // Renaming onto a nickname that exists merges the check-ins after asking.
+  await p.selectOption('#rename-from', '새이름');
+  await p.fill('#rename-to', 'Real');
+  q = await asked();
+  assert.match(q.message(), /이미 있는 닉네임이에요/);
+  await q.accept();
+  await p.getByText('바꿨어요: 새이름 → real').waitFor();
+  roster = await sheetOf('test-t1');
+  assert.ok(!('새이름' in roster));
+  assert.equal(roster.real[1], DATES.join(','));
+  step('owner renames a participant: check-ins move, the old nickname goes, an existing one is merged into');
+
   // Nobody but the owner can delete, whatever the screen offers.
   const anon = await ctx.newPage();
   await anon.goto(BASE + '/notify/');

@@ -14,20 +14,20 @@
 <meta property="og:title" content="구독자 · 오늘도 했다">
 <meta property="og:description" content="오늘도 했다">
 <meta property="og:url" content="https://challenge.lihallc.com/admin/">
-<meta property="og:image" content="https://challenge.lihallc.com/assets/og.png?v=7dbd76cfc1">
+<meta property="og:image" content="https://challenge.lihallc.com/assets/og.png?v=0bbd2e71c0">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
-<link rel="icon" href="/assets/icon.svg?v=7dbd76cfc1" type="image/svg+xml">
+<link rel="icon" href="/assets/icon.svg?v=0bbd2e71c0" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="/assets/site.css?v=7dbd76cfc1">
-<script type="importmap">{"imports":{"/assets/admin.js":"/assets/admin.js?v=7dbd76cfc1","/assets/api.js":"/assets/api.js?v=7dbd76cfc1","/assets/app.js":"/assets/app.js?v=7dbd76cfc1","/assets/dates.js":"/assets/dates.js?v=7dbd76cfc1","/assets/firebase.js":"/assets/firebase.js?v=7dbd76cfc1","/assets/hub.js":"/assets/hub.js?v=7dbd76cfc1","/assets/notify-form.js":"/assets/notify-form.js?v=7dbd76cfc1","/assets/notify.js":"/assets/notify.js?v=7dbd76cfc1","/assets/seasons.js":"/assets/seasons.js?v=7dbd76cfc1","/assets/strings.js":"/assets/strings.js?v=7dbd76cfc1","/assets/subscribers.js":"/assets/subscribers.js?v=7dbd76cfc1","/assets/unsubscribe.js":"/assets/unsubscribe.js?v=7dbd76cfc1","/config.js":"/config.js?v=7dbd76cfc1"}}</script>
-<script type="module" src="/assets/admin.js?v=7dbd76cfc1"></script>
+<link rel="stylesheet" href="/assets/site.css?v=0bbd2e71c0">
+<script type="importmap">{"imports":{"/assets/admin.js":"/assets/admin.js?v=0bbd2e71c0","/assets/api.js":"/assets/api.js?v=0bbd2e71c0","/assets/app.js":"/assets/app.js?v=0bbd2e71c0","/assets/dates.js":"/assets/dates.js?v=0bbd2e71c0","/assets/firebase.js":"/assets/firebase.js?v=0bbd2e71c0","/assets/hub.js":"/assets/hub.js?v=0bbd2e71c0","/assets/notify-form.js":"/assets/notify-form.js?v=0bbd2e71c0","/assets/notify.js":"/assets/notify.js?v=0bbd2e71c0","/assets/seasons.js":"/assets/seasons.js?v=0bbd2e71c0","/assets/strings.js":"/assets/strings.js?v=0bbd2e71c0","/assets/subscribers.js":"/assets/subscribers.js?v=0bbd2e71c0","/assets/unsubscribe.js":"/assets/unsubscribe.js?v=0bbd2e71c0","/config.js":"/config.js?v=0bbd2e71c0"}}</script>
+<script type="module" src="/assets/admin.js?v=0bbd2e71c0"></script>
 </head>
 <body>
 <div class="wrap">
@@ -71,6 +71,18 @@
             <span id="code-copy-text">복사</span>
           </button>
         </div>
+      </form>
+    </section>
+
+    <section id="rename" class="card" hidden>
+      <h2>닉네임 바꾸기</h2>
+      <p>체크 기록은 그대로 두고 닉네임만 바꿔요. 바꾼 사람은 다음에 들어올 때 새 닉네임을 한 번 눌러야 해요.</p>
+      <form class="nform" id="rename-form" novalidate>
+        <select id="rename-season" aria-label="시즌"></select>
+        <select id="rename-from" aria-label="지금 닉네임"></select>
+        <input id="rename-to" type="text" maxlength="20" autocomplete="off" spellcheck="false" placeholder="새 닉네임" aria-label="새 닉네임">
+        <p class="consent-note" id="rename-status" role="status"></p>
+        <button type="submit" class="btn btn-ghost" id="rename-go" disabled>바꾸기</button>
       </form>
     </section>
 

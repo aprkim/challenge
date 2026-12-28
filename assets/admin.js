@@ -6,7 +6,7 @@ import {
   getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut, connectAuthEmulator,
 } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
 import {
-  getFirestore, connectFirestoreEmulator, collection, doc, getDocs, serverTimestamp, writeBatch,
+  getFirestore, connectFirestoreEmulator, collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, arrayUnion, serverTimestamp, writeBatch,
 } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
 import { FIREBASE_CONFIG, EMULATOR } from '/config.js';
 
@@ -105,7 +105,7 @@ async function load(user) {
 onAuthStateChanged(auth, (user) => {
   if (user) return load(user);
   people = [];
-  for (const id of ['list', 'denied', 'signout', 'codes', 'reset']) show(id, false);
+  for (const id of ['list', 'denied', 'signout', 'codes', 'reset', 'rename']) show(id, false);
   show('signin', true);
   $('status').textContent = 'April만 볼 수 있는 페이지예요.';
 });
@@ -167,6 +167,7 @@ async function loadSeasons() {
   try {
     const all = await (await fetch('/challenges.json', { cache: 'no-store' })).json();
     loadReset(all);
+    loadRename(all);
     const d = new Date();
     const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     const list = all.filter((c) => (c.bonus_date || c.end_date) >= today); // not ended
@@ -195,6 +196,71 @@ async function showReset() {
     $('reset-go').disabled = !names.length;
   } catch { $('reset-status').textContent = '출석부를 불러오지 못했어요.'; }
 }
+// Rename a participant. Their row's id is the lowercased nickname and the rules let nobody rename,
+// so the owner makes the new row, moves the check-ins over one by one (the rules allow one added
+// date per write), and deletes the old row only after the new one holds every date.
+let renamePeople = [];
+async function showRename(message) {
+  const key = $('rename-season').value;
+  $('rename-go').disabled = true;
+  if (!key) return;
+  try {
+    renamePeople = (await getDocs(collection(db, 'challenges', key, 'participants'))).docs
+      .sort((a, b) => a.data().name.localeCompare(b.data().name, 'ko'));
+    $('rename-from').replaceChildren(...renamePeople.map((d) => {
+      const o = el('option', '', `${d.data().name} (${(d.data().dates || []).length}번)`);
+      o.value = d.id;
+      return o;
+    }));
+    $('rename-status').textContent = message || (renamePeople.length ? '' : '출석부가 비어 있어요.');
+    $('rename-go').disabled = !renamePeople.length;
+  } catch { $('rename-status').textContent = '출석부를 불러오지 못했어요.'; }
+}
+function loadRename(all) {
+  const d = new Date();
+  const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const list = all.filter((c) => (c.bonus_date || c.end_date) >= today); // not ended
+  show('rename', list.length > 0);
+  $('rename-season').replaceChildren(...list.map((c) => {
+    const o = el('option', '', `${LABELS[c.category] || c.category} · ${c.title}`);
+    o.value = `${c.category}-${c.slug}`;
+    return o;
+  }));
+  showRename();
+}
+$('rename-season').addEventListener('change', () => showRename());
+$('rename-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const key = $('rename-season').value;
+  const from = renamePeople.find((d) => d.id === $('rename-from').value);
+  const name = $('rename-to').value.trim();
+  const status = (t) => { $('rename-status').textContent = t; };
+  if (!from) return;
+  if (!name || name.includes('/') || name === '.' || name === '..') { status('쓸 수 없는 닉네임이에요.'); return; }
+  const id = name.toLowerCase();
+  if (id === from.id) { status('지금 닉네임과 같아요. 대소문자만 바꾸는 건 안 돼요.'); return; }
+  const old = from.data();
+  const target = doc(db, 'challenges', key, 'participants', id);
+  $('rename-go').disabled = true;
+  try {
+    const existing = await getDoc(target);
+    const ask = existing.exists()
+      ? `"${existing.data().name}"은 이미 있는 닉네임이에요.\n"${old.name}"의 체크 ${(old.dates || []).length}번을 거기에 합치고 "${old.name}"을 지울까요?`
+      : `"${old.name}" → "${name}"\n체크 ${(old.dates || []).length}번을 옮기고 옛 닉네임을 지워요.`;
+    if (!confirm(ask)) { $('rename-go').disabled = false; return; }
+    if (!existing.exists()) await setDoc(target, { name, createdAt: serverTimestamp(), dates: [] });
+    for (const date of old.dates || []) await updateDoc(target, { dates: arrayUnion(date) });
+    const moved = new Set((await getDoc(target)).data().dates || []);
+    if (!(old.dates || []).every((x) => moved.has(x))) throw new Error('not all dates moved');
+    await deleteDoc(from.ref);
+    $('rename-to').value = '';
+    await showRename(`바꿨어요: ${old.name} → ${existing.exists() ? existing.data().name : name}`);
+  } catch {
+    // Nothing is lost: the old row is only deleted after every date is on the new one.
+    await showRename('끝까지 바꾸지 못했어요. 옛 닉네임은 그대로 있어요. 같은 내용으로 다시 눌러 주세요.');
+  }
+});
+
 function loadReset(all) {
   const d = new Date();
   const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
