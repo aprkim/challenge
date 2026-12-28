@@ -89,7 +89,7 @@ try {
   // --- running challenge: check, uncheck, persist ---
   await a.goto(BASE + '/test/t1');
   await a.fill('#newname', 'April');
-  await a.click('text=참여하기');
+  await a.click('text=등록하기');
   await a.click('text=April 님으로 계속하기');
   const day = (d) => a.locator(`[data-date="${d}"]`);
   assert.match(await day(today).getAttribute('class'), /today/);
@@ -113,7 +113,7 @@ try {
   await b.goto(BASE + '/test/t1');
   await b.getByRole('button', { name: 'April', exact: true }).waitFor();
   await b.fill('#newname', '민지');
-  await b.click('text=참여하기');
+  await b.click('text=등록하기');
   await b.click('text=민지 님으로 계속하기');
   await b.locator(`[data-date="${addDays(today, -2)}"]`).click();
   await b.waitForTimeout(300);
@@ -170,10 +170,10 @@ try {
 
   // --- Not you? ---
   await a.click('text=내 체크인');
-  await a.click('text=다른 이름으로');
-  await a.getByText('이름을 골라 시작하세요').waitFor();
+  await a.click('text=다른 닉네임으로');
+  await a.getByText('계속하기').waitFor();
   await a.reload();
-  await a.getByText('누가 체크인하나요?').waitFor();
+  await a.getByText('내 닉네임을 눌러 주세요').waitFor();
   step('"Not you?" clears identity and returns to Welcome');
 
   // --- layout sanity: no horizontal scroll, tap targets ---

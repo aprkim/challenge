@@ -31,9 +31,10 @@ body.has-nav .wrap { padding-bottom: calc(var(--nav-h) + 20px + env(safe-area-in
   font-size: var(--fs-md); color: var(--ink); -webkit-appearance: none; appearance: none;
 }
 .join > input:focus { outline: none; border-color: var(--accent); }
-.join-row { display: flex; gap: 8px; }
+/* Stacked: the placeholder ("카톡방에서 쓰는 닉네임") needs the full width at 375px. */
+.join-row { display: flex; flex-direction: column; gap: 8px; }
 .join-row input {
-  flex: 1; min-width: 0; height: 48px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--bg); padding: 0 18px;
+  min-width: 0; height: 48px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--bg); padding: 0 18px;
   font-size: var(--fs-md); /* 16px keeps iOS from zooming in on focus */
   color: var(--ink); -webkit-appearance: none; appearance: none;
 }
@@ -41,6 +42,13 @@ body.has-nav .wrap { padding-bottom: calc(var(--nav-h) + 20px + env(safe-area-in
 .join-row input:focus { outline: none; border-color: var(--accent); }
 .btn-ink { flex: none; height: 48px; padding: 0 18px; border: 0; border-radius: 999px; font-size: var(--fs-sm); font-weight: 700; cursor: pointer; }
 .btn-ink:disabled { opacity: .6; }
+/* Before the start: who is on the sheet (read-only), and the registered state. */
+.pills { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.pills li { padding: 8px 14px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: var(--fs-sm); font-weight: 600; }
+.pre-done { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 18px; border-radius: var(--radius); background: var(--tint); font-size: var(--fs-sm); }
+.pre-done b { font-size: var(--fs-md); }
+.pre-done span { color: var(--muted); }
+.pre-done .text-link { margin-top: 6px; padding: 0; min-height: 44px; border: 0; background: none; cursor: pointer; font: inherit; font-size: var(--fs-xs); }
 .howto { display: flex; flex-direction: column; padding: 18px; border: 1.5px solid var(--line); border-radius: var(--radius); font-size: var(--fs-sm); }
 .howto p { margin: 2px 0 0; color: var(--muted); }
 .howto .btn { margin-top: 14px; }

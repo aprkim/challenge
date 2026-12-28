@@ -1,5 +1,6 @@
 import * as api from './api.js';
 import { buildCalendar, countIn, pickCurrent, progress, todayLocal } from './dates.js';
+import { monthDay } from './dates.js';
 import { categoryLabel, koDate, koRange, metaLine, seasonNote, seasonState, seasonWeeks } from './seasons.js';
 import { STRINGS } from './strings.js';
 import { mountNotifyForm, savedSignup, doneText } from './notify-form.js';
@@ -8,7 +9,7 @@ const app = document.getElementById('app');
 const toastEl = document.getElementById('toast');
 
 const state = {
-  view: 'loading', // loading | error | notfound | welcome | app | ended
+  view: 'loading', // loading | error | notfound | code | pre | welcome | app | ended
   errorMsg: '',
   category: '',
   challenge: null,
@@ -137,6 +138,39 @@ function viewWelcome() {
       ${state.participants.length ? `<button type="button" class="btn cta" data-action="continue" ${picked ? '' : 'disabled'} data-focus="continue">${picked ? esc(T().continueAs(picked.name)) : T().pickFirst}</button>` : ''}
       <div class="footnote">${T().footnote}</div>
     </div>
+  </main>`;
+}
+
+/**
+ * Before the start date the page is the attendance sheet being filled in: register the
+ * nickname you will check in under, and see who else is ready. No check-ins yet.
+ */
+function viewPre() {
+  const c = state.challenge;
+  const p = me();
+  const people = state.participants;
+  const start = lang() === 'en' ? monthDay(c.start_date, 'en') : koDate(c.start_date);
+  return `
+  <main class="page welcome">
+    ${seasonHead(c)}
+    ${people.length ? `
+    <div class="section">
+      <div class="section-title">${T().preReady(people.length)}</div>
+      <ul class="pills">${people.map((x) => `<li>${esc(x.name)}</li>`).join('')}</ul>
+    </div>` : ''}
+    ${p ? `
+    <div class="pre-done" role="status">
+      <b>${esc(T().preDone(p.name))}</b>
+      <span>${esc(T().preFrom(start))}</span>
+      <button type="button" class="text-link" data-action="logout" data-focus="logout">${T().notYou}</button>
+    </div>` : `
+    <form class="join" data-action="join" novalidate>
+      <label for="newname">${T().preTitle}</label>
+      <input id="newname" name="name" type="text" placeholder="${T().namePh}" maxlength="20" autocomplete="off" enterkeyhint="done" spellcheck="false">
+      <p class="join-note">${T().preNote}</p>
+      ${state.joinError ? `<div class="field-error" role="alert">${esc(state.joinError)}</div>` : ''}
+      <button type="submit" class="btn cta" ${state.joining ? 'disabled' : ''}>${state.joining ? T().joining : T().join}</button>
+    </form>`}
   </main>`;
 }
 
@@ -296,11 +330,20 @@ function render() {
   // Text someone is typing survives a re-render (the list is live, so renders can happen any time).
   const drafts = new Map([...app.querySelectorAll('#newname, [data-keep]')].map((el) => [el.id || el.dataset.keep, el.value]));
   // A season that ends while the page is open (or was left open overnight) flips to results.
-  if (state.challenge && (state.view === 'welcome' || state.view === 'app') && seasonState(state.challenge, todayLocal()) === 'ended') {
-    state.view = 'ended';
-    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  // Likewise one that starts: the registration screen becomes the check-in screens.
+  if (state.challenge && ['welcome', 'app', 'pre'].includes(state.view)) {
+    const now = seasonState(state.challenge, todayLocal());
+    if (now === 'ended') {
+      state.view = 'ended';
+      if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    } else if (now === 'upcoming') {
+      state.view = 'pre';
+    } else if (state.view === 'pre') {
+      state.view = me() ? 'app' : 'welcome';
+    }
   }
   if (state.view === 'welcome') app.innerHTML = viewWelcome();
+  else if (state.view === 'pre') app.innerHTML = viewPre();
   else if (state.view === 'ended') app.innerHTML = viewEnded();
   else if (state.view === 'code') app.innerHTML = viewCode();
   else if (state.view === 'app') app.innerHTML = viewApp();
@@ -351,9 +394,15 @@ async function join(form) {
     render();
     return;
   }
+  // Before the start there is nothing to continue to: registering (or naming someone already
+  // on the sheet) makes that nickname this device's.
+  const settle = (id) => {
+    state.picked = id;
+    if (state.view === 'pre') { state.meId = id; saveIdentity(id); }
+  };
   const existing = state.participants.find((p) => p.name.toLowerCase() === name.toLowerCase());
   if (existing) {
-    state.picked = existing.id;
+    settle(existing.id);
     input.value = '';
     state.joinError = '';
     render();
@@ -364,8 +413,9 @@ async function join(form) {
   render();
   try {
     const p = await api.join(state.key, name); // returns the existing person if the name was just taken
-    state.picked = p.id;
-    document.getElementById('newname').value = '';
+    settle(p.id);
+    const field = document.getElementById('newname');
+    if (field) field.value = '';
   } catch {
     state.joinError = T().joinFail;
   } finally {

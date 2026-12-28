@@ -12,6 +12,7 @@
     "e2e:code": "firebase emulators:exec --project demo-challenge --only firestore,auth 'node tests/e2e-code.mjs'",
     "e2e:hub": "firebase emulators:exec --project demo-challenge --only firestore,auth 'node tests/e2e-hub.mjs'",
     "e2e:ended": "firebase emulators:exec --project demo-challenge --only firestore,auth 'node tests/e2e-ended.mjs'",
-    "deploy:rules": "firebase deploy --only firestore:rules"
+    "deploy:rules": "firebase deploy --only firestore:rules",
+    "e2e:pre": "firebase emulators:exec --project demo-challenge --only firestore,auth 'node tests/e2e-pre.mjs'"
   }
 }

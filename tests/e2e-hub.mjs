@@ -55,16 +55,17 @@ try {
   assert.equal(await page.getAttribute('.wordmark', 'href'), 'https://aprkim.com');
   assert.equal(await page.locator('.site-header .site-name').count(), 0); // the h1 already says it
   assert.equal(await page.getAttribute('.site-footer a >> nth=0', 'href'), '/unsubscribe/');
-  assert.deepEqual(await page.locator('.steps li').allTextContents(), ['참여하기를 눌러 이름을 넣어요', '카톡방에 들어와요', '매일 한 번 체크인해요']);
+  assert.deepEqual(await page.locator('.steps li').allTextContents(), ['카톡방에 들어와요', '공지에 있는 링크로 닉네임을 등록해요', '매일 한 번 체크인해요']);
   // Order: hero, how it works, upcoming, live, email form.
   assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('main > :not([hidden]):not(noscript)')].map((e) => e.id || e.className)), ['hero', 'steps', 'upcoming', 'live', 'notify']);
 
   const up = page.locator('#upcoming .season');
   assert.equal(await up.count(), 2); // English on Jan 1, exercise season 4 on Jan 11; hidden seasons are not listed
-  assert.match(await up.first().innerText(), /영어\s+5일 뒤에 시작해요\s+영어로 쓰는 감사일기\s+1월 1일 ~ 1월 14일 · 매일 · 목표 14회\s+참여하기$/);
-  assert.match(await up.nth(1).innerText(), /운동\s+15일 뒤에 시작해요\s+.+\s+1월 11일 ~ 2월 7일 · 주 4회 · 목표 16회\s+참여하기$/);
-  assert.equal(await page.getAttribute('#upcoming a.season >> nth=0', 'href'), '/english/1/');
-  assert.equal(await page.getAttribute('#upcoming a.season >> nth=1', 'href'), '/exercise/4/');
+  assert.match(await up.first().innerText(), /영어\s+5일 뒤에 시작해요\s+영어로 쓰는 감사일기\s+1월 1일 ~ 1월 14일 · 매일 · 목표 14회\s+카톡방 들어가기$/);
+  assert.match(await up.nth(1).innerText(), /운동\s+15일 뒤에 시작해요\s+.+\s+1월 11일 ~ 2월 7일 · 주 4회 · 목표 16회\s+카톡방 들어가기$/);
+  // People join in the open chat: the button goes there in a new tab, and the card itself is not a link.
+  assert.equal(await page.locator('#upcoming a.season').count(), 0);
+  assert.deepEqual(await page.locator('#upcoming .season a.btn').evaluateAll((els) => els.map((e) => [e.href, e.target])), [['https://open.kakao.com/o/g3wLO8wf', '_blank'], ['https://open.kakao.com/o/gJPOtxxi', '_blank']]);
   const purple = await page.evaluate(() => getComputedStyle(document.querySelector('#live .season')).borderColor);
   for (let i = 0; i < 2; i++) {
     assert.equal(await up.nth(i).evaluate((e) => getComputedStyle(e).borderColor), purple); // same border as the live card
@@ -74,7 +75,7 @@ try {
   }
   const filled = (sel) => page.locator(sel).evaluate((e) => getComputedStyle(e).backgroundColor !== 'rgba(0, 0, 0, 0)');
   assert.ok(await filled('#upcoming .btn >> nth=0'));
-  assert.ok(!(await filled('#notify .btn'))); // outlined while a 참여하기 is on the page
+  assert.ok(!(await filled('#notify .btn'))); // outlined while a join button is on the page
   assert.equal(await page.locator('#notify .btn').evaluate((e) => getComputedStyle(e).borderColor), purple);
 
   const live = page.locator('#live .season');
@@ -101,14 +102,14 @@ try {
     return rects.filter((x) => Math.abs(x.bottom - bottom) < 2).reduce((w, x) => w + x.width, 0);
   });
   assert.ok(lastLine > 90, `consent note's last line is one short word (${lastLine}px)`);
-  step('/ paints without Firebase: new hero, steps, two upcoming cards with 참여하기, live card, email form last');
+  step('/ paints without Firebase: new hero, steps, two upcoming cards with the open chat button, live card, email form last');
 
   ({ page, res } = await open('2026-12-27'));
   await page.locator('.together b').waitFor();
   assert.equal(await page.textContent('.together b'), '7명이 같이 하는 중');
   assert.deepEqual(await page.locator('.avatar').allTextContents(), ['A', '하', 'E', '십', '써']);
   await page.waitForFunction(() => document.querySelector('.signed')?.textContent);
-  assert.deepEqual(await page.locator('.signed').allTextContents(), ['3명이 신청했어요', '']); // hidden when nobody has signed up
+  assert.deepEqual(await page.locator('.signed').allTextContents(), ['3명이 준비됐어요', '']); // hidden when nobody has signed up
   assert.deepEqual(await page.locator('.season').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height)), before);
   if (shots) await page.screenshot({ path: `${shots}/hub-1-live.png`, fullPage: true });
   step('counts load afterwards (live: people and initials; upcoming: sign-ups) and no card changes height');

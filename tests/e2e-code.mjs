@@ -68,7 +68,7 @@ try {
   assert.equal(await a.textContent('h1'), '코드 테스트 챌린지');
   // Someone without the code is pointed to the group chat, where the link is shared.
   assert.equal(await a.getAttribute('.howto a', 'href'), 'https://open.kakao.com/o/test');
-  assert.match(await a.locator('.howto').innerText(), /아직 코드가 없나요\?\s+오픈채팅방에 들어오면 참여 링크를 받을 수 있어요\.\s+오픈채팅방 들어가기/);
+  assert.match(await a.locator('.howto').innerText(), /아직 코드가 없나요\?\s+카톡방에 들어오면 공지에서 링크를 받을 수 있어요\.\s+카톡방 들어가기/);
   if (shots) await a.screenshot({ path: `${shots}/code-1-ask.png`, fullPage: true });
   step('a protected season asks for the join code before showing names or check-ins');
 
@@ -83,9 +83,9 @@ try {
   await a.getByText('코드가 맞지 않아요. 카톡방에서 다시 확인해 주세요.').waitFor();
   await a.fill('#code', ' Thanks2027 '); // capitals and spaces are forgiven
   await a.press('#code', 'Enter');
-  await a.getByText('누가 체크인하나요?').waitFor();
+  await a.getByText('내 닉네임을 눌러 주세요').waitFor();
   await a.fill('#newname', '새사람');
-  await a.click('text=참여하기');
+  await a.click('text=등록하기');
   await a.click('text=새사람 님으로 계속하기');
   await a.locator('.day.today').click();
   await a.locator('.day.today.checked').waitFor();
@@ -101,7 +101,7 @@ try {
 
   const b = await phone();
   await b.goto(BASE + '/test/t2/?code=thanks2027');
-  await b.getByText('누가 체크인하나요?').waitFor();
+  await b.getByText('내 닉네임을 눌러 주세요').waitFor();
   assert.equal(new URL(b.url()).search, ''); // the code does not stay in the address bar
   assert.deepEqual(await b.locator('.name-btn').allTextContents(), ['기존', '새사람']);
   const c = await phone();
@@ -114,7 +114,7 @@ try {
   await d.goto(BASE + '/test/t1/');
   await d.locator('#newname').waitFor();
   await d.fill('#newname', '자유');
-  await d.click('text=참여하기');
+  await d.click('text=등록하기');
   await d.getByText('자유 님으로 계속하기').waitFor();
   step('a season without a join code works as before');
 
