@@ -74,7 +74,7 @@ Run `npm run build` after changing any page, anything in `assets/`, or `challeng
 
 ## Join codes
 
-A season with `"protected": true` in `challenges.json` asks each device once for a join code. The hub links to protected seasons; other live seasons are shown as information only.
+No season uses a join code at the moment: the link shared in the group chat is the way in. The feature is kept. A season with `"protected": true` in `challenges.json` asks each device once for a join code. To drop a code again, remove `protected` and press 코드 끄기 on `/admin/`; a saved code keeps the rules closed until then.
 
 - Set the code on `/admin/` (참여 코드). Saving one closes that season: only people who entered a code can join or check in. `firestore.rules` enforces this, not just the screen.
 - Share the link `/admin/` shows (`/english/1/?code=...`) in the group chat, so nobody has to type the code.

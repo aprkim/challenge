@@ -531,6 +531,17 @@ async function boot() {
         return;
       }
     }
+    // A season that no longer asks for a code may still have one saved, and links carrying it
+    // are still around: use the code from such a link quietly, so those people are let in.
+    if (!challenge.protected) {
+      const url = new URL(location.href);
+      const old = url.searchParams.get('code');
+      if (old) {
+        url.searchParams.delete('code');
+        history.replaceState(null, '', url.pathname + url.search + url.hash);
+        await api.enterCode(state.key, old).catch(() => {});
+      }
+    }
     await listen();
   } catch {
     state.view = 'error';

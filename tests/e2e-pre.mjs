@@ -37,19 +37,16 @@ async function phone(date, colorScheme = 'light') {
 const sheet = () => fetch(`${DOCS}/challenges/exercise-4/participants`, { headers: owner }).then((r) => r.json()).then((j) => (j.documents || []).length);
 const shot = (page, name) => shots && page.screenshot({ path: `${shots}/${name}.png`, fullPage: true });
 const step = (s) => console.log('✓ ' + s);
-const URL4 = BASE + '/exercise/4/?code=test1234';
+const URL4 = BASE + '/exercise/4/';
 
 try {
-  await put('challenges/exercise-4/gate', 'on', {});
-  await put('challenges/exercise-4/codes', 'test1234', {});
 
   // Nobody on the sheet yet: one card, one purple button, nothing disabled, no footnote.
   const a = await phone('2026-12-28');
-  await a.goto(BASE + '/exercise/4/');
-  await a.getByText('참여 코드를 입력하세요').waitFor(); // a protected season still asks for its code first
-  assert.equal(await a.locator('.howto a').count(), 0); // the room is still season 3's until Jan 2
-  assert.match(await a.textContent('.howto'), /카톡방은 1월 2일에 열려요\. 그때 공지에서 링크를 받을 수 있어요\./);
-  await a.goto(URL4);
+  await a.goto(URL4 + '?code=move2027'); // an old link with a code still opens, and the code is dropped from the address
+  await a.getByText('출석부에 닉네임을 올려 주세요').waitFor();
+  assert.equal(new URL(a.url()).search, '');
+  assert.equal(await a.locator('#code').count(), 0); // no join code is asked for
   await a.getByText('출석부에 닉네임을 올려 주세요').waitFor();
   assert.match(await a.locator('.intro').innerText(), /운동\s+14일 뒤에 시작\s+새해 4주 챌린지\s+주 4회 운동으로 2027년을 건강하게\s시작해요\.\s+1월 11일 ~ 2월 7일 · 주 4회 · 목표 16회/);
   assert.equal(await a.getAttribute('#newname', 'placeholder'), '카톡방에서 쓰는 닉네임');

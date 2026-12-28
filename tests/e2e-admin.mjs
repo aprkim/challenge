@@ -110,7 +110,7 @@ try {
   await p.locator('#codes').waitFor();
   assert.match(await p.textContent('#code-season'), /코드 테스트 챌린지/);
   await p.selectOption('#code-season', 'test-t2');
-  await p.getByText('아직 코드가 없어요').waitFor();
+  await p.getByText('코드 없이 열려 있어요. 링크만 있으면 누구나 체크인할 수 있어요.').waitFor();
   await p.fill('#code-value', 'Hi!');
   await p.click('#code-form button');
   assert.equal(await p.textContent('#code-status'), '영문 소문자와 숫자로 4~20자여야 해요.');
@@ -126,6 +126,20 @@ try {
   assert.equal((await fetch(`${DOCS}/gate/on`, { headers: owner })).status, 200);
   assert.equal((await fetch(`${DOCS}/codes/thanks2027`, { headers: owner })).status, 200);
   step('owner saves a join code for a protected season and gets the link to share');
+
+  // A season that no longer asks for a code but still has one saved: it can only be turned off.
+  const gateOf = (key) => fetch(`http://localhost:8085/v1/projects/demo-challenge/databases/(default)/documents/challenges/${key}/gate`, { headers: owner }).then((r) => r.json()).then((j) => (j.documents || []).length);
+  for (const [name, id] of [['gate', 'on'], ['codes', 'old2027']]) assert.ok((await fetch(`http://localhost:8085/v1/projects/demo-challenge/databases/(default)/documents/challenges/test-t1/${name}?documentId=${id}`, { method: 'POST', headers: owner, body: JSON.stringify({ fields: {} }) })).ok);
+  await p.selectOption('#code-season', 'test-t1');
+  await p.getByText('코드가 남아 있어요: old2027. 꺼야 링크만으로 체크인할 수 있어요.').waitFor();
+  assert.ok(await p.locator('#code-value').isHidden() && await p.locator('#code-save').isHidden());
+  p.once('dialog', (d) => d.accept());
+  await p.click('#code-off');
+  await p.getByText('코드 없이 열려 있어요. 링크만 있으면 누구나 체크인할 수 있어요.').waitFor();
+  assert.equal(await gateOf('test-t1'), 0);
+  assert.ok(await p.locator('#code-off').isHidden());
+  assert.equal(await gateOf('test-t2'), 1); // the other season's code is untouched
+  step('a leftover code on a season that no longer asks for one can be turned off, which opens it');
 
   // Clearing the sheet of a season that has not started: started seasons are not offered.
   const sheet = (key) => fetch(`http://localhost:8085/v1/projects/demo-challenge/databases/(default)/documents/challenges/${key}/participants`, { headers: owner }).then((r) => r.json()).then((j) => (j.documents || []).length);

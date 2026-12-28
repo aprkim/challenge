@@ -140,14 +140,24 @@ $('csv').addEventListener('click', () => {
 
 // Join codes for seasons marked `protected` in challenges.json. Saving one closes that season
 // to anyone who has not entered a code (firestore.rules does the enforcing).
+let seasons = [];
 async function showCodes() {
   const key = $('code-season').value;
   if (!key) return;
   const [category, slug] = key.split(/-(.*)/);
+  // A code can only be asked for on a season marked `protected`; any season can have one turned off.
+  const canSave = seasons.find((c) => `${c.category}-${c.slug}` === key)?.protected === true;
+  $('code-value').hidden = !canSave;
+  $('code-save').hidden = !canSave;
   try {
     const codes = (await getDocs(collection(db, 'challenges', key, 'codes'))).docs.map((d) => d.id);
-    $('code-status').textContent = codes.length ? `지금 코드: ${codes.join(', ')}` : '아직 코드가 없어요. 누구나 체크인할 수 있는 상태예요.';
-    $('code-link-row').hidden = !codes.length;
+    const gate = (await getDocs(collection(db, 'challenges', key, 'gate'))).docs.length > 0;
+    const locked = gate || codes.length > 0;
+    $('code-status').textContent = !locked ? '코드 없이 열려 있어요. 링크만 있으면 누구나 체크인할 수 있어요.'
+      : canSave ? `지금 코드: ${codes.join(', ')}`
+        : `코드가 남아 있어요${codes.length ? `: ${codes.join(', ')}` : ''}. 꺼야 링크만으로 체크인할 수 있어요.`;
+    $('code-off').hidden = !locked;
+    $('code-link-row').hidden = !(canSave && codes.length);
     if (codes.length) $('code-link').textContent = `${location.origin}/${category}/${slug}/?code=${codes[codes.length - 1]}`;
   } catch { $('code-status').textContent = '코드를 불러오지 못했어요.'; }
 }
@@ -156,7 +166,10 @@ async function loadSeasons() {
   try {
     const all = await (await fetch('/challenges.json', { cache: 'no-store' })).json();
     loadReset(all);
-    const list = all.filter((c) => c.protected);
+    const d = new Date();
+    const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const list = all.filter((c) => (c.bonus_date || c.end_date) >= today); // not ended
+    seasons = list;
     show('codes', list.length > 0);
     $('code-season').replaceChildren(...list.map((c) => {
       const o = el('option', '', `${LABELS[c.category] || c.category} · ${c.title}`);
@@ -220,6 +233,18 @@ $('code-copy').addEventListener('click', async () => {
   setTimeout(() => { $('code-copy-text').textContent = '복사'; }, 2500);
 });
 $('code-season').addEventListener('change', showCodes);
+// Turning a code off removes the gate and every saved code, so the season is open to anyone with its link.
+$('code-off').addEventListener('click', async () => {
+  const key = $('code-season').value;
+  const title = $('code-season').selectedOptions[0]?.textContent || key;
+  if (!confirm(`${title}\n코드를 끄면 링크만 있으면 누구나 체크인할 수 있어요.`)) return;
+  try {
+    const batch = writeBatch(db);
+    for (const name of ['gate', 'codes']) for (const x of (await getDocs(collection(db, 'challenges', key, name))).docs) batch.delete(x.ref);
+    await batch.commit();
+    await showCodes();
+  } catch { $('code-status').textContent = '끄지 못했어요. 로그인한 계정을 확인해 주세요.'; }
+});
 $('code-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const key = $('code-season').value;
