@@ -151,5 +151,5 @@ input[type=email]:focus { outline: none; border-color: var(--accent); }
 /* "{N}명이 신청했어요" on an upcoming card: its line is reserved so loading the number moves nothing. */
 .signed { display: block; min-height: 20px; margin-top: 10px; font-size: var(--fs-xs); line-height: 20px; font-weight: 600; color: var(--accent); }
 .season .btn { margin-top: 10px; }
-.quiet-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: 4px; font-size: var(--fs-sm); color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.quiet-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: 16px; font-size: var(--fs-sm); color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 .quiet-link[hidden] { display: none; }
