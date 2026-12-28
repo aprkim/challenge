@@ -97,17 +97,24 @@ export function buildCalendar(c, checked, today, lang = 'ko') {
   const weekdays = [];
   for (let j = 0; j < 7; j++) weekdays.push(weekday(addDays(first, j), lang));
 
-  let weekCount = 0;
+  // The season's dates in the viewer's current week.
+  let thisWeek;
   if (fromStart) {
     const wk = Math.min(Math.max(Math.floor(diffDays(c.start_date, today) / 7), 0), numWeeks - 1);
-    for (const d of weeks[wk]) if (d && checked.has(d.date)) weekCount++;
+    thisWeek = weeks[wk].filter(Boolean).map((d) => d.date);
   } else {
     const valid = new Set(challengeDates(c));
     const monday = mondayOf(today);
-    for (let j = 0; j < 7; j++) {
-      const d = addDays(monday, j);
-      if (valid.has(d) && checked.has(d)) weekCount++;
-    }
+    thisWeek = [0, 1, 2, 3, 4, 5, 6].map((j) => addDays(monday, j)).filter((d) => valid.has(d));
+  }
+  let weekCount = thisWeek.filter((d) => checked.has(d)).length;
+  // "This week n/target". A weekdays-only season asks for every weekday of that week that falls
+  // inside the season (a short first or last week has fewer), and a weekend check-in never shows
+  // more than that. Other seasons keep their fixed weekly target and the raw count.
+  let weekTarget = c.weekly_target;
+  if (c.days === 'weekdays') {
+    weekTarget = thisWeek.filter((d) => diffDays(mondayOf(d), d) < 5).length;
+    weekCount = Math.min(weekCount, weekTarget);
   }
 
   const count = countIn(c, checked);
@@ -117,6 +124,7 @@ export function buildCalendar(c, checked, today, lang = 'ko') {
     bonus: c.bonus_date ? { ...cell(c.bonus_date), label: monthDay(c.bonus_date, lang) } : null,
     count,
     weekCount,
+    weekTarget,
     ...progress(count, c.goal, lang),
   };
 }

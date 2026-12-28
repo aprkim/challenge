@@ -121,3 +121,18 @@ test('days: "weekdays" marks Saturday and Sunday as rest days; they can be check
   assert.equal(cal.count, 2); // the Saturday check-in counts toward the 10
   assert.equal(buildCalendar({ ...eng, days: undefined }, new Set(), '2027-01-04').weeks.flat().filter((d) => d && d.rest).length, 0);
 });
+
+test('weekdays-only season: "this week" asks for the weekdays of that week inside the season, and caps the count', () => {
+  const eng = { start_date: '2027-01-01', end_date: '2027-01-14', goal: 10, weekly_target: 5, days: 'weekdays' };
+  const wk = (today, dates) => { const c = buildCalendar(eng, new Set(dates), today); return `${c.weekCount}/${c.weekTarget}`; };
+  assert.equal(wk('2027-01-01', []), '0/1');
+  assert.equal(wk('2027-01-03', ['2027-01-01', '2027-01-02', '2027-01-03']), '1/1'); // weekend checks do not go past 1
+  assert.equal(wk('2027-01-05', ['2027-01-01', '2027-01-04']), '1/5');
+  assert.equal(wk('2027-01-10', ['2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07', '2027-01-09', '2027-01-10']), '5/5');
+  assert.equal(wk('2027-01-12', ['2027-01-11', '2027-01-12']), '2/4');
+  assert.equal(buildCalendar(eng, new Set(['2027-01-01', '2027-01-02']), '2027-01-03').count, 2); // the total still counts every check-in
+  // Seasons without `days` keep the fixed target and the raw count.
+  const ex = { start_date: '2027-01-11', end_date: '2027-02-07', goal: 16, weekly_target: 4 };
+  const c = buildCalendar(ex, new Set(['2027-01-11', '2027-01-12', '2027-01-13', '2027-01-14', '2027-01-15']), '2027-01-15');
+  assert.equal(`${c.weekCount}/${c.weekTarget}`, '5/4');
+});

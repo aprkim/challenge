@@ -252,7 +252,7 @@ function viewCheckins() {
       <div class="progress-info">
         ${cal.achieved ? `<div class="pill">${CHECK_SVG(13, 2.5)}${T().goalReached}</div>` : ''}
         <div class="status">${esc(cal.status)}</div>
-        <div class="week">${T().thisWeek(cal.weekCount, c.weekly_target)}</div>
+        <div class="week">${T().thisWeek(cal.weekCount, cal.weekTarget)}</div>
       </div>
     </div>
     <div class="calendar">
