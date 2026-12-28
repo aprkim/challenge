@@ -6,15 +6,18 @@ const $ = (id) => document.getElementById(id);
 $('year').textContent = new Date().getFullYear();
 const token = new URLSearchParams(location.search).get('t') || '';
 
-function show(title, text, retry = false) {
+function show(title, text, retry = false, done = false) {
   $('title').textContent = title;
   $('text').textContent = text;
   $('retry').hidden = !retry;
+  // Once it is done there is nothing left to do here, so the way home is a quiet link.
+  $('home-btn').hidden = done;
+  $('home-link').hidden = !done;
   $('form').hidden = true;
   $('actions').hidden = false;
 }
 
-const DONE = ['수신 거부됐어요.', '이제 챌린지 소식 메일을 보내지 않을게요. 그동안 함께해 주셔서 고마워요.'];
+const DONE = ['수신 거부 완료', '그동안 함께해 주셔서 감사합니다.', false, true];
 
 /**
  * Nobody can look a subscriber up by address through the site, so this stores a new row for

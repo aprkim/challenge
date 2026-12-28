@@ -142,7 +142,17 @@ try {
   const u = await ctx.newPage();
   const ures = await u.goto(`${BASE}/unsubscribe/?t=${token}`);
   assert.equal(ures.status(), 200);
-  await u.getByText('수신 거부됐어요.').waitFor();
+  await u.getByText('수신 거부 완료').waitFor();
+  assert.equal(await u.textContent('#text'), '그동안 함께해 주셔서 감사합니다.');
+  assert.ok(await u.locator('#home-btn').isHidden()); // the way home is a quiet link once it is done
+  assert.equal(await u.getAttribute('#home-link', 'href'), '/');
+  assert.ok(await u.locator('#home-link').evaluate((e) => e.getBoundingClientRect().left === document.querySelector('#text').getBoundingClientRect().left && e.getBoundingClientRect().height >= 44));
+  if (shots) {
+    await u.screenshot({ path: `${shots}/unsub-done-light.png`, fullPage: true });
+    await u.emulateMedia({ colorScheme: 'dark' });
+    await u.screenshot({ path: `${shots}/unsub-done-dark.png`, fullPage: true });
+    await u.emulateMedia({ colorScheme: 'light' });
+  }
   await shot(u, 'unsubscribe-1-done');
   rows = await adminList();
   const mine = rows.find((r) => r.token === token);
@@ -151,7 +161,7 @@ try {
   assert.equal(mine.f.email.stringValue, 'jieun@example.com');
   assert.equal(rows.find((r) => r.f.email.stringValue === 'minji@example.com').f.unsubscribed.booleanValue, false);
   await u.goto(`${BASE}/unsubscribe/?t=${token}`); // clicking the link twice is fine
-  await u.getByText('수신 거부됐어요.').waitFor();
+  await u.getByText('수신 거부 완료').waitFor();
   await p.goto(BASE + '/notify/');
   await p.locator('#form:not([hidden])').waitFor(); // this device's saved signup was cleared
   step('one-click unsubscribe flips only that row, is repeatable, and frees the form on this device');
@@ -165,7 +175,7 @@ try {
   assert.equal(await u.textContent('#error'), '이메일 주소를 확인해 주세요.');
   await u.fill('#email', ' Minji@Example.com ');
   await u.click('#submit');
-  await u.getByText('수신 거부됐어요.').waitFor();
+  await u.getByText('수신 거부 완료').waitFor();
   assert.ok(await u.locator('#form').isHidden());
   const after = (await adminList()).filter((r) => r.f.email.stringValue === 'minji@example.com');
   assert.equal(after.length, 2); // the signup, untouched, plus a row that says unsubscribed
