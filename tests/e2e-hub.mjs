@@ -87,7 +87,7 @@ try {
   assert.equal(await page.locator('#live a').count(), 0); // no login there, so the hub does not link into it
   await page.waitForTimeout(500);
   assert.equal(await page.locator('.together b, .avatar').count(), 0);
-  assert.deepEqual(await page.locator('.signed').allTextContents(), ['']); // none on the card whose room is not open yet
+  assert.equal(await page.locator('.signed').count(), 0);
   // With no number the line takes no space: the button follows the meta line with one normal gap.
   assert.deepEqual(await page.locator('#upcoming .season').evaluateAll((els) => els.map((e) => Math.round((e.querySelector('.btn') || e.querySelector('.season-wait')).getBoundingClientRect().top - e.querySelector('.season-meta').getBoundingClientRect().bottom))), [10, 10]);
   const before = await page.locator('.season').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
@@ -118,13 +118,11 @@ try {
   await page.locator('.together b').waitFor();
   assert.equal(await page.textContent('.together b'), '7명이 같이 하는 중');
   assert.deepEqual(await page.locator('.avatar').allTextContents(), ['A', '하', 'E', '십', '써']);
-  await page.waitForFunction(() => document.querySelector('.signed')?.textContent);
-  assert.deepEqual(await page.locator('.signed').allTextContents(), ['3명이 준비됐어요']);
-  // Only the card that gained a count line grew; the others did not move in height.
-  const after = await page.locator('.season').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
-  assert.deepEqual([after[0] - before[0], after[1], after[2]], [30, before[1], before[2]]);
+  // Upcoming cards show no count, even with people on the sheet, and no card changes height.
+  assert.ok(!(await page.locator('#upcoming').innerText()).includes('준비됐어요'));
+  assert.deepEqual(await page.locator('.season').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height)), before);
   if (shots) await page.screenshot({ path: `${shots}/hub-1-live.png`, fullPage: true });
-  step('counts load afterwards (live: people and initials; upcoming: sign-ups) and only the card with a count grows');
+  step('counts load afterwards (live: people and initials; upcoming: sign-ups) and no card changes height');
 
   // Inline signup: both categories on, same validation as /notify, tagged utm_source=hub.
   assert.ok(await page.isChecked('#hub-form input[value=exercise]'));

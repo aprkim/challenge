@@ -39,12 +39,6 @@ function card(c, today, kind) {
     row.append(el('div', 'avatars'), text);
     a.append(row);
   }
-  // No count while the room is not open yet: nobody new can have got in.
-  if (kind === 'upcoming' && !(hasChat && !chat)) {
-    const n = el('span', 'signed'); // "{N}명이 준비됐어요", filled in after first paint; the line takes no space while empty
-    n.dataset.key = key;
-    a.append(n);
-  }
   if (chat) {
     const b = el('a', 'btn', '카톡방 들어가기'); // the page's main action
     b.href = chat;
@@ -64,16 +58,15 @@ function fill(id, list, today) {
   $(`${id}-list`).replaceChildren(...list.map((c) => card(c, today, id)));
 }
 
-/** After first paint: who is in each live season (count and up to five initials), and how many are on the sheet of each upcoming one. */
+/** After first paint: who is in each live season (count and up to five initials), Upcoming cards show no count. */
 async function loadCounts() {
-  const rows = [...document.querySelectorAll('.together[data-key], .signed[data-key]')];
+  const rows = [...document.querySelectorAll('.together[data-key]')];
   if (!rows.length) return;
   try {
     const { listParticipants } = await import('./api.js');
     await Promise.all(rows.map(async (row) => {
       const people = await listParticipants(row.dataset.key);
       if (!people.length || !row.isConnected) return;
-      if (row.classList.contains('signed')) { row.textContent = `${people.length}명이 준비됐어요`; return; }
       row.querySelector('.avatars').replaceChildren(...people.slice(0, 5).map((p) => {
         const a = el('span', 'avatar', [...p.name.trim()][0]?.toUpperCase() || '');
         a.setAttribute('aria-hidden', 'true');
