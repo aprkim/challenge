@@ -67,7 +67,7 @@ try {
   assert.equal(await page.locator('.together b').count(), 0);
   assert.equal(await page.locator('.avatar').count(), 0);
   const heightWithout = await live.evaluate((e) => e.getBoundingClientRect().height);
-  assert.match(await page.locator('#upcoming .season').innerText(), /영어\s+5일 뒤에 시작해요\s+영어 감사일기 챌린지\s+1월 1일 ~ 1월 14일 · 매일 · 목표 14회\s+참여하기$/);
+  assert.match(await page.locator('#upcoming .season').innerText(), /영어\s+5일 뒤에 시작해요\s+영어로 쓰는 감사일기\s+1월 1일 ~ 1월 14일 · 매일 · 목표 14회\s+참여하기$/);
   assert.equal(await page.getAttribute('#upcoming a.season', 'href'), '/english/1/'); // protected by a join code, so it can be linked
   assert.ok(await page.locator('#ended').isHidden());
   step('/ paints without Firebase: hero, season 3 in progress, only the "카톡방" line in the row');
@@ -112,7 +112,7 @@ try {
 
   ({ page } = await open('2027-01-01'));
   assert.match(await page.locator('#live .season').first().innerText(), /보너스 데이예요/);
-  assert.match(await page.locator('#live .season').nth(1).innerText(), /영어\s+13일 남았어요\s+영어 감사일기 챌린지/); // both run on Jan 1
+  assert.match(await page.locator('#live .season').nth(1).innerText(), /영어\s+13일 남았어요\s+영어로 쓰는 감사일기/); // both run on Jan 1
   ({ page } = await open('2027-01-02', { colorScheme: 'dark' }));
   assert.equal(await page.locator('#live .season').count(), 1); // only the English season is left
   assert.ok(await page.locator('#empty').isHidden());
