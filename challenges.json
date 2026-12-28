@@ -27,10 +27,10 @@
     "category": "exercise",
     "slug": "4",
     "community_label": "오늘도 했다",
-    "title": "[시즌 이름]",
+    "title": "새해 4주 챌린지",
     "start_date": "2027-01-11",
-    "end_date": "2027-02-21",
-    "goal": 24,
+    "end_date": "2027-02-07",
+    "goal": 16,
     "weekly_target": 4,
     "protected": true,
     "open_chat_url": "[오픈챗 링크]"
