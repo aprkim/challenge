@@ -51,7 +51,7 @@ try {
   await p.locator('.ended').waitFor();
   assert.equal(await p.textContent('h1'), '지난 테스트 챌린지');
   assert.deepEqual(await p.locator('.intro .chip').allTextContents(), ['test', '종료']);
-  assert.match(await p.textContent('.meta'), /^\d+월 \d+일 ~ \d+월 \d+일 · 주 4회 · 목표 3회$/);
+  assert.match((await p.textContent('.meta')).replace(/\u00a0/g, ' '), /^\d{4}년 \d+월 \d+일 ~ (\d{4}년 )?\d+월 \d+일 · 주 4회 · 목표 3회$/);
   assert.equal(await p.locator('.result-total').innerText().then((t) => t.replace(/\s+/g, ' ')), '8번 함께 한 체크인'); // 4 + 1 + 3; dates outside the season don't count
   assert.deepEqual(await p.locator('.tile').allInnerTexts().then((x) => x.map((t) => t.replace(/\s+/g, ' '))), ['3명 참여', '2명 목표 달성', '4주 같이 한 기간']);
   assert.equal(await p.textContent('.section-title'), '목표 3번을 달성한 사람들');
@@ -105,7 +105,7 @@ try {
   const jan2 = await at('2027-01-02');
   await jan2.locator('.ended').waitFor();
   assert.equal(await jan2.textContent('h1'), '연말 6주 챌린지');
-  assert.equal(await jan2.textContent('.meta'), '11월 20일 ~ 12월 31일 · 주 4회 · 목표 24회');
+  assert.equal((await jan2.textContent('.meta')).replace(/\u00a0/g, ' '), '2026년 11월 20일 ~ 12월 31일 · 주 4회 · 목표 24회');
   assert.deepEqual(await jan2.locator('.intro .chip').allTextContents(), ['운동', '종료']);
   assert.equal(await jan2.textContent('.result-total b'), '3번'); // the Jan 1 bonus day counts
   assert.equal(await jan2.locator('.tile').nth(2).innerText().then((t) => t.replace(/\s+/g, ' ')), '6주 같이 한 기간');

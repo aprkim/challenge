@@ -164,6 +164,8 @@ try {
   assert.match(await page.locator('#ended .season').innerText(), /운동\s+종료\s+연말 6주 챌린지/);
   assert.equal(await page.getAttribute('#ended a.season', 'href'), '/exercise/3/'); // results are read-only, so this one is a link
   assert.match(await page.locator('#ended .season').innerText(), /결과 보기/);
+  assert.equal((await page.textContent('#ended .season-meta')).replace(/\u00a0/g, ' '), '2026년 11월 20일 ~ 12월 31일 · 주 4회 · 목표 24회'); // past seasons say which year
+  assert.ok(!(await page.locator('#upcoming, #live').allInnerTexts()).join('').includes('년 1월')); // open seasons do not
   if (shots) await page.screenshot({ path: `${shots}/hub-2-ended-dark.png`, fullPage: true });
   step('live through the Jan 1 bonus day; from Jan 2 it moves to past challenges');
 

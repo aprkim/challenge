@@ -81,7 +81,7 @@ function seasonHead(c, title = c.title) {
       </div>
       <h1>${esc(title)}</h1>
       ${c.description ? `<p class="season-desc">${esc(c.description.replace(/ (\S+)$/, '\u00a0$1'))}</p>` : ''}
-      <div class="meta">${esc(metaLine(c, lang()))}</div>
+      <div class="meta">${esc(metaLine(c, lang(), ended))}</div>
     </div>`;
 }
 

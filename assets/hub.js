@@ -28,7 +28,7 @@ function card(c, today, kind) {
   top.append(el('span', 'chip', categoryLabel(c.category)), el('span', 'season-note', seasonNote(c, today)));
   a.append(top, el('b', 'season-title', c.title));
   if (c.description) a.append(el('span', 'season-desc', c.description.replace(/ (\S+)$/, '\u00a0$1'))); // optional one-liner; no gap without it
-  a.append(el('span', 'season-meta', koMeta(c)));
+  a.append(el('span', 'season-meta', koMeta(c, kind === 'ended'))); // past seasons say which year
   const key = `${c.category}-${c.slug}`;
   if (kind === 'live') {
     // The row's height is reserved, so filling in the count later moves nothing.

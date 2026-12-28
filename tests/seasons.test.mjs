@@ -18,6 +18,9 @@ test('state comes from dates: upcoming, live through the bonus day, then ended',
 test('Korean dates and status notes', () => {
   assert.equal(koDate('2026-11-20'), '11월 20일');
   assert.equal(koRange(s3), '11월 20일 ~ 12월 31일');
+  assert.equal(koRange(s3, true), '2026년 11월 20일 ~ 12월 31일');
+  assert.equal(koRange({ start_date: '2026-12-20', end_date: '2027-01-31' }, true), '2026년 12월 20일 ~ 2027년 1월 31일');
+  assert.equal(metaLine({ ...s3, weekly_target: 4, goal: 24 }, 'en', true), 'Nov 20 to Dec 31, 2026 · 4 times a week · Goal 24');
   assert.equal(koMeta({ ...s3, weekly_target: 4, goal: 24 }), '11월 20일 ~ 12월 31일 · 주 4회 · 목표 24회');
   assert.equal(metaLine({ ...s3, weekly_target: 4, goal: 24 }, 'en'), 'Nov 20 to Dec 31 · 4 times a week · Goal 24');
   assert.equal(metaLine({ start_date: '2027-01-01', end_date: '2027-01-14', weekly_target: 7, goal: 14 }, 'en'), 'Jan 1 to Jan 14 · Every day · Goal 14');

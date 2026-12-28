@@ -18,15 +18,25 @@ export function seasonState(c, today) {
   return 'live';
 }
 
-export const koRange = (c) => `${koDate(c.start_date)} ~ ${koDate(c.end_date)}`;
+/** '11월 20일 ~ 12월 31일'. With `year` (used once a season has ended): '2026년 11월 20일 ~ 12월 31일',
+ *  and the year on both sides when the season crosses into a new one. */
+export const koRange = (c, year = false) => {
+  if (!year) return `${koDate(c.start_date)} ~ ${koDate(c.end_date)}`;
+  const [y1, y2] = [c.start_date.slice(0, 4), c.end_date.slice(0, 4)];
+  return `${y1}년 ${koDate(c.start_date)} ~ ${y1 === y2 ? '' : `${y2}년 `}${koDate(c.end_date)}`;
+};
 /** '주 4회'; '매일' for a season with a check-in every day; '주중 매일' for one with `days: "weekdays"` (Monday to Friday). */
 export const koPace = (c) => (c.days === 'weekdays' ? '주중 매일' : c.weekly_target >= 7 ? '매일' : `주 ${c.weekly_target}회`);
 /** '11월 20일 ~ 12월 31일 · 주 4회 · 목표 24회' */
-export const koMeta = (c) => `${koRange(c)} · ${koPace(c)} · 목표 ${c.goal}회`;
+// With the year the line no longer fits a phone, so its second half is kept together: it wraps
+// after the dates ("… 12월 31일 · / 주 4회 · 목표 24회"), never in the middle of the goal.
+export const koMeta = (c, year = false) => (year
+  ? `${koRange(c, true)} · ${`${koPace(c)} · 목표 ${c.goal}회`.replace(/ /g, '\u00a0')}`
+  : `${koRange(c)} · ${koPace(c)} · 목표 ${c.goal}회`);
 /** The same line in the season's language: 'Nov 20 to Dec 31 · 4 times a week · Goal 24' */
-export const metaLine = (c, lang = 'ko') => (lang === 'en'
-  ? `${monthDay(c.start_date, 'en')} to ${monthDay(c.end_date, 'en')} · ${c.days === 'weekdays' ? 'Weekdays' : c.weekly_target >= 7 ? 'Every day' : `${c.weekly_target} times a week`} · Goal ${c.goal}`
-  : koMeta(c));
+export const metaLine = (c, lang = 'ko', year = false) => (lang === 'en'
+  ? `${monthDay(c.start_date, 'en')}${year && c.start_date.slice(0, 4) !== c.end_date.slice(0, 4) ? `, ${c.start_date.slice(0, 4)}` : ''} to ${monthDay(c.end_date, 'en')}${year ? `, ${c.end_date.slice(0, 4)}` : ''} · ${c.days === 'weekdays' ? 'Weekdays' : c.weekly_target >= 7 ? 'Every day' : `${c.weekly_target} times a week`} · Goal ${c.goal}`
+  : koMeta(c, year));
 /** Whole weeks the season ran, e.g. 6. */
 export const seasonWeeks = (c) => Math.max(1, Math.round((diffDays(c.start_date, c.end_date) + 1) / 7));
 
