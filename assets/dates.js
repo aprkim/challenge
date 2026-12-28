@@ -55,13 +55,22 @@ export function countIn(c, checked) {
   return n;
 }
 
+/** The Monday on or before a date. */
+export function mondayOf(s) {
+  return addDays(s, -((new Date(toUTC(s)).getUTCDay() + 6) % 7));
+}
+
 /**
  * View model for the My check-ins screen.
- * Weeks are aligned to the start date (Nov 20 is a Friday, so rows run 금 to 목).
+ * Weeks run Monday to Sunday: the grid starts on the Monday on or before the start date, and
+ * days outside the season are empty cells (null). "This week" is the viewer's current Monday
+ * to Sunday. A season with week_start "start" keeps the older layout instead, where rows and
+ * "this week" are counted in sevens from the start date.
  */
 export function buildCalendar(c, checked, today, lang = 'ko') {
-  const days = diffDays(c.start_date, c.end_date) + 1;
-  const numWeeks = Math.ceil(days / 7);
+  const fromStart = c.week_start === 'start';
+  const first = fromStart ? c.start_date : mondayOf(c.start_date);
+  const numWeeks = Math.ceil((diffDays(first, c.end_date) + 1) / 7);
 
   const cell = (date) => {
     const isChecked = checked.has(date);
@@ -76,19 +85,27 @@ export function buildCalendar(c, checked, today, lang = 'ko') {
   for (let w = 0; w < numWeeks; w++) {
     const row = [];
     for (let j = 0; j < 7; j++) {
-      const i = w * 7 + j;
-      row.push(i < days ? cell(addDays(c.start_date, i)) : null);
+      const date = addDays(first, w * 7 + j);
+      row.push(date >= c.start_date && date <= c.end_date ? cell(date) : null);
     }
     weeks.push(row);
   }
 
   const weekdays = [];
-  for (let j = 0; j < 7; j++) weekdays.push(weekday(addDays(c.start_date, j), lang));
+  for (let j = 0; j < 7; j++) weekdays.push(weekday(addDays(first, j), lang));
 
-  const ti = diffDays(c.start_date, today);
-  const wk = Math.min(Math.max(Math.floor(ti / 7), 0), numWeeks - 1);
   let weekCount = 0;
-  for (const d of weeks[wk]) if (d && checked.has(d.date)) weekCount++;
+  if (fromStart) {
+    const wk = Math.min(Math.max(Math.floor(diffDays(c.start_date, today) / 7), 0), numWeeks - 1);
+    for (const d of weeks[wk]) if (d && checked.has(d.date)) weekCount++;
+  } else {
+    const valid = new Set(challengeDates(c));
+    const monday = mondayOf(today);
+    for (let j = 0; j < 7; j++) {
+      const d = addDays(monday, j);
+      if (valid.has(d) && checked.has(d)) weekCount++;
+    }
+  }
 
   const count = countIn(c, checked);
   return {

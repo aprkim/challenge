@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildCalendar, countIn, pickCurrent, progress, todayLocal } from '../assets/dates.js';
 
-const c = { start_date: '2026-11-20', end_date: '2026-12-31', bonus_date: '2027-01-01', goal: 24, weekly_target: 4 };
+const c = { start_date: '2026-11-20', end_date: '2026-12-31', bonus_date: '2027-01-01', goal: 24, weekly_target: 4, week_start: 'start' };
 
 test('6 Fri-Thu rows from Nov 20 to Dec 31, plus a Jan 1 bonus cell', () => {
   const cal = buildCalendar(c, new Set(), '2026-12-03');
@@ -75,4 +75,37 @@ test('pickCurrent: latest started, else next upcoming', () => {
 test('todayLocal uses local calendar fields', () => {
   assert.equal(todayLocal(new Date(2026, 10, 20, 23, 59)), '2026-11-20');
   assert.equal(todayLocal(new Date(2026, 0, 1, 0, 0)), '2026-01-01');
+});
+
+test('weeks run Monday to Sunday by default, with empty cells outside the season', () => {
+  const eng = { start_date: '2027-01-01', end_date: '2027-01-14', goal: 14, weekly_target: 7 };
+  const cal = buildCalendar(eng, new Set(['2027-01-01', '2027-01-02', '2027-01-04']), '2027-01-01');
+  assert.deepEqual(cal.weekdays, ['월', '화', '수', '목', '금', '토', '일']);
+  assert.deepEqual(cal.weeks.map((w) => w.map((d) => (d ? d.label : ''))), [
+    ['', '', '', '', '1/1', '2', '3'],
+    ['4', '5', '6', '7', '8', '9', '10'],
+    ['11', '12', '13', '14', '', '', ''],
+  ]);
+  assert.equal(cal.weeks[0][4].today, true); // Friday column
+  assert.equal(cal.weekCount, 2); // Jan 1 and 2; Jan 4 is next week
+  assert.equal(buildCalendar(eng, new Set(['2027-01-01', '2027-01-02', '2027-01-04']), '2027-01-05').weekCount, 1);
+  assert.equal(buildCalendar(eng, new Set(['2027-01-01']), '2026-12-30').weekCount, 1); // the week of Dec 28 holds Jan 1
+});
+
+test('a season that starts on Monday and ends on Sunday has no empty cells; the week resets on Monday', () => {
+  const ex4 = { start_date: '2027-01-04', end_date: '2027-02-14', goal: 24, weekly_target: 4 };
+  const done = new Set(['2027-01-04', '2027-01-09', '2027-01-10', '2027-01-11']);
+  const w1 = buildCalendar(ex4, done, '2027-01-10');
+  assert.equal(w1.weeks.length, 6);
+  assert.ok(w1.weeks.flat().every(Boolean));
+  assert.equal(w1.weekCount, 3); // Mon Jan 4, Sat Jan 9, Sun Jan 10
+  assert.equal(buildCalendar(ex4, done, '2027-01-11').weekCount, 1);
+});
+
+test('week_start "start" keeps the old rows and count', () => {
+  const cal = buildCalendar(c, new Set(['2026-12-25', '2026-12-26', '2026-12-28']), '2026-12-28');
+  assert.deepEqual(cal.weekdays, ['금', '토', '일', '월', '화', '수', '목']);
+  assert.equal(cal.weekCount, 3); // Fri Dec 25 to Thu Dec 31
+  assert.equal(cal.weeks.length, 6);
+  assert.ok(cal.weeks.flat().every(Boolean));
 });

@@ -1,7 +1,7 @@
 /* Shared look for the community pages (hub, notify, unsubscribe). Tokens match aprkim.com. */
 :root {
   --bg: #ffffff; --ink: #1e2638; --muted: #5b6372; --line: #e6e6e6; --accent: #6b5a90; --soft: #f5f5f4;
-  --accent-soft: #f0edf6; --chip-line: #d6d6dc; --on-accent: #ffffff; --error: #b3261e; --radius: 14px;
+  --accent-soft: #f0edf6; --tint: #f6f4fa; --chip-line: #d6d6dc; --on-accent: #ffffff; --error: #b3261e; --radius: 14px;
   /* Type scale: captions 13, small 15, body 17, card titles 21, inner-page h1 30, hub h1 40. */
   --fs-xs: 13px; --fs-sm: 15px; --fs-md: 17px; --fs-lg: 21px; --fs-h1: 30px; --fs-xl: 40px;
   --font: Inter, 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', system-ui, sans-serif;
@@ -10,7 +10,7 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #111111; --ink: #f2f2f2; --muted: #9a9a9a; --line: #262626; --accent: #b7a9da; --soft: #1a1a1a;
-    --accent-soft: #262231; --chip-line: #3a3a3f; --on-accent: #111111; --error: #f2b8b5;
+    --accent-soft: #262231; --tint: #1b1a20; --chip-line: #3a3a3f; --on-accent: #111111; --error: #f2b8b5;
     color-scheme: dark;
   }
 }
@@ -41,7 +41,7 @@ h1 { margin: 0; font-size: var(--fs-h1); line-height: 1.25; letter-spacing: -.02
 .footer-links { display: flex; gap: 16px; }
 /* The hub's header has only the wordmark: the page's own h1 already says the site name. */
 
-.card { margin-top: 28px; background: var(--soft); border-radius: var(--radius); padding: 22px 20px; }
+.card { margin-top: 28px; background: var(--tint); border-radius: var(--radius); padding: 22px 20px; }
 input[type=email] {
   width: 100%; min-height: 52px; padding: 12px 16px; font: inherit; font-size: var(--fs-md); color: var(--ink);
   background: var(--bg); border: 1.5px solid var(--line); border-radius: var(--radius); appearance: none;
@@ -54,6 +54,7 @@ input[type=email]:focus { outline: none; border-color: var(--accent); }
 }
 .btn:disabled { opacity: .55; cursor: default; }
 .btn-ghost { background: transparent; color: var(--accent); border: 1.5px solid var(--line); }
+.btn-outline { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); }
 .btn-ink, .btn-ink:disabled { background: var(--ink); color: var(--bg); }
 .error { margin: 12px 0 0; font-size: var(--fs-sm); color: var(--error); }
 .done h2 { margin: 0; font-size: var(--fs-lg); }
@@ -95,10 +96,10 @@ input[type=email]:focus { outline: none; border-color: var(--accent); }
 .season-cta { display: block; margin-top: 12px; font-size: var(--fs-sm); font-weight: 600; color: var(--accent); }
 .season.is-live { border-color: var(--accent); }
 /* min-height fits the count line plus the second line, so loading the count never shifts the page */
-.together { display: flex; align-items: center; gap: 12px; min-height: 66px; margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--soft); }
+.together { display: flex; align-items: center; gap: 12px; min-height: 66px; margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--tint); }
 .avatars { display: flex; flex: none; padding-left: 8px; }
 .avatars:empty { display: none; }
-.avatar { width: 30px; height: 30px; margin-left: -8px; border-radius: 50%; border: 2px solid var(--soft); display: grid; place-items: center; font-size: var(--fs-xs); font-weight: 700; color: #fff; }
+.avatar { width: 30px; height: 30px; margin-left: -8px; border-radius: 50%; border: 2px solid var(--tint); display: grid; place-items: center; font-size: var(--fs-xs); font-weight: 700; color: #fff; }
 .avatar:nth-child(5n+1) { background: #6b5a90; }
 .avatar:nth-child(5n+2) { background: #8f80b3; }
 .avatar:nth-child(5n+3) { background: #1e2638; }
@@ -126,7 +127,7 @@ input[type=email]:focus { outline: none; border-color: var(--accent); }
   --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E"); }
 .toggle input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 3px; }
 .nform input[type=email] { border-radius: 999px; padding: 12px 20px; }
-.consent-note, .card .consent-note { margin: 0; font-size: var(--fs-xs); line-height: 1.5; color: var(--muted); text-align: center; }
+.consent-note, .card .consent-note { margin: 0; text-align: left; font-size: var(--fs-xs); line-height: 1.5; color: var(--muted); }
 .nform .error, .card .nform .error { margin: 0; font-size: var(--fs-xs); color: var(--error); }
 .form-done { display: flex; flex-direction: column; gap: 2px; margin-top: 14px; padding: 14px 16px; border-radius: 12px; background: var(--bg); border: 1.5px solid var(--line); font-size: var(--fs-sm); color: var(--muted); }
 .form-done b { color: var(--ink); }
@@ -142,3 +143,11 @@ input[type=email]:focus { outline: none; border-color: var(--accent); }
 .copy-row .uid { flex: 1; min-width: 0; margin: 0; }
 .copy-btn { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--accent); font: inherit; font-size: var(--fs-xs); font-weight: 600; cursor: pointer; }
 .nform > .card-note { margin: 0 0 2px; }
+.hero-note { margin: 8px 0 0; font-size: var(--fs-xs); color: var(--muted); }
+/* How it works: three numbered steps under the hero. */
+.steps { list-style: none; margin: 24px 0 0; padding: 0; counter-reset: step; display: flex; flex-direction: column; gap: 8px; font-size: var(--fs-sm); }
+.steps li { counter-increment: step; display: flex; align-items: center; gap: 10px; }
+.steps li::before { content: counter(step); flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: var(--fs-xs); font-weight: 700; display: grid; place-items: center; }
+/* "{N}명이 신청했어요" on an upcoming card: its line is reserved so loading the number moves nothing. */
+.signed { display: block; min-height: 20px; margin-top: 10px; font-size: var(--fs-xs); line-height: 20px; font-weight: 600; color: var(--accent); }
+.season .btn { margin-top: 10px; }

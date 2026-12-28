@@ -178,9 +178,9 @@ function viewEnded() {
       <p class="next-note">챌린지&nbsp;소식만&nbsp;보내요. 한&nbsp;시즌에&nbsp;많아야&nbsp;세&nbsp;번.</p>
       ${signedUp ? `<div class="form-done" role="status"><b>신청됐어요.</b><span>${esc(doneText(signedUp))}</span></div>` : `
       <form class="nform" data-notify novalidate>
-        <input name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="you@example.com" aria-label="이메일" enterkeyhint="done" data-keep="ended-email" data-focus="ended-email">
+        <input name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="이메일 주소" aria-label="이메일" enterkeyhint="done" data-keep="ended-email" data-focus="ended-email">
         <button type="submit" class="btn">알림 받기</button>
-        <p class="consent-note">알림 받기를 누르면<br>챌린지 소식 이메일 수신에 동의합니다.</p>
+        <p class="consent-note">알림 받기를 누르면 챌린지 소식 이메일 수신에&nbsp;동의합니다.</p>
         <p class="error" data-error role="alert" hidden></p>
       </form>`}
     </div>
@@ -189,7 +189,7 @@ function viewEnded() {
 }
 
 function dayButton(cell, extraClass = '') {
-  const cls = ['day', extraClass, cell.checked ? 'checked' : '', cell.today ? 'today' : '', cell.future ? 'future' : '']
+  const cls = ['day', extraClass, cell.label.length > 5 ? 'long' : '', cell.checked ? 'checked' : '', cell.today ? 'today' : '', cell.future ? 'future' : '']
     .filter(Boolean).join(' ');
   return `<button type="button" class="${cls}" data-action="toggle" data-date="${cell.date}" data-focus="d-${cell.date}"
     aria-label="${esc(cell.aria)}" aria-pressed="${cell.checked}" ${cell.future ? 'disabled' : ''}>
@@ -202,7 +202,7 @@ function viewCheckins() {
   const C = 2 * Math.PI * 40;
   const filled = (cal.shown / c.goal) * C;
   const weeks = cal.weeks
-    .map((row) => `<div class="cal-row">${row.map((cell) => (cell ? dayButton(cell) : '<div></div>')).join('')}</div>`)
+    .map((row) => `<div class="cal-row">${row.map((cell) => (cell ? dayButton(cell) : '<div aria-hidden="true"></div>')).join('')}</div>`)
     .join('');
   return `
     <div class="progress-card ${cal.achieved ? 'done' : ''}">
@@ -462,9 +462,11 @@ async function boot() {
     state.challenge = challenge;
     state.lang = challenge.lang === 'ko' ? 'ko' : 'en';
     const today = todayLocal();
+    // What the results screen points to next: the same category's next season if there is one,
+    // otherwise whatever is open or opens soonest.
     const others = all.filter((c) => c !== challenge && !c.hidden && seasonState(c, today) !== 'ended')
       .sort((a, b) => (a.start_date < b.start_date ? -1 : 1));
-    state.other = others[0] || null;
+    state.other = others.find((c) => c.category === challenge.category) || others[0] || null;
     state.key = api.challengeKey(challenge);
     document.title = `${challenge.title} · 오늘도 했다`;
     // A protected season needs its join code once per device. A link from the group chat can

@@ -37,54 +37,81 @@ async function open(date, { colorScheme = 'light', firebase = 'on' } = {}) {
   return { page, res };
 }
 
+const lines = (page, sel) => page.locator(sel).first().evaluate((e) => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)));
+
 try {
   const names = ['April', '하늘이', 'Ella', '십파운드', '써니핏', 'BC', '노뚱'];
   for (const [i, n] of names.entries()) await seed('exercise-3', n, `2026-11-2${i}T00:00:00Z`);
+  for (const [i, n] of ['April', '지은', '민지'].entries()) await seed('english-1', n, `2026-12-2${i}T00:00:00Z`);
 
-  // Without Firebase the hub still paints everything, with the row's space already reserved.
+  // Without Firebase the hub still paints everything, with space for the numbers already reserved.
   let { page, res } = await open('2026-12-27', { firebase: 'off' });
   assert.equal(res.status(), 200);
   assert.equal(new URL(page.url()).pathname, '/'); // no redirect into a season
   assert.equal(await page.getAttribute('html', 'lang'), 'ko');
   assert.equal(await page.textContent('h1'), '오늘도 했다.');
-  assert.equal(await page.textContent('.hero .lead'), 'April과 함께하는 영어와 운동 챌린지!');
+  assert.equal((await page.textContent('.hero .lead')).replace(/\u00a0/g, ' '), '매일 조금씩, 카톡방에서 같이 해요. 운동과 영어 감사일기.');
+  assert.equal(await page.textContent('.hero-note'), '2012년부터 매일 감사일기를 쓰는 April과 함께.');
   assert.equal(await page.getAttribute('.wordmark', 'href'), 'https://aprkim.com');
-  assert.equal(await page.textContent('.card h2'), '다음 챌린지,열리면 알려드릴게요.'); // broken after the comma on purpose
-  assert.equal((await page.textContent('.card .card-note')).replace(/\u00a0/g, ' '), '챌린지 소식만 보내요. 한 시즌에 많아야 세 번.');
-  // The page exists to collect emails: the form comes first, then what is opening, then what is running.
-  assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('main > section:not([hidden])')].map((e) => e.id || e.className)), ['hero', 'card', 'upcoming', 'live']);
   assert.equal(await page.locator('.site-header .site-name').count(), 0); // the h1 already says it
   assert.equal(await page.getAttribute('.site-footer a >> nth=0', 'href'), '/unsubscribe/');
-  // Nothing on the hub wraps: each of these sits on one line at 375px.
-  for (const [sel, want] of [['.hero .lead', 1], ['.season-meta', 1], ['.together-text span', 1], ['.card h2', 2], ['.card .card-note', 1], ['.consent-note', 2]]) {
-    const lines = await page.locator(sel).first().evaluate((e) => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)));
-    assert.equal(lines, want, `${sel} wraps`);
+  assert.deepEqual(await page.locator('.steps li').allTextContents(), ['참여하기를 눌러 이름을 넣어요', '카톡방에 들어와요', '매일 한 번 체크인해요']);
+  // Order: hero, how it works, upcoming, live, email form.
+  assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('main > :not([hidden]):not(noscript)')].map((e) => e.id || e.className)), ['hero', 'steps', 'upcoming', 'live', 'notify']);
+
+  const up = page.locator('#upcoming .season');
+  assert.equal(await up.count(), 2); // English on Jan 1, exercise season 4 on Jan 4; hidden seasons are not listed
+  assert.match(await up.first().innerText(), /영어\s+5일 뒤에 시작해요\s+영어로 쓰는 감사일기\s+1월 1일 ~ 1월 14일 · 매일 · 목표 14회\s+참여하기$/);
+  assert.match(await up.nth(1).innerText(), /운동\s+8일 뒤에 시작해요\s+.+\s+1월 4일 ~ 2월 14일 · 주 4회 · 목표 24회\s+참여하기$/);
+  assert.equal(await page.getAttribute('#upcoming a.season >> nth=0', 'href'), '/english/1/');
+  assert.equal(await page.getAttribute('#upcoming a.season >> nth=1', 'href'), '/exercise/4/');
+  const purple = await page.evaluate(() => getComputedStyle(document.querySelector('#live .season')).borderColor);
+  for (let i = 0; i < 2; i++) {
+    assert.equal(await up.nth(i).evaluate((e) => getComputedStyle(e).borderColor), purple); // same border as the live card
+    assert.equal(await up.nth(i).locator('.btn').count(), 1);
+    const [bw, cw] = await up.nth(i).evaluate((e) => [e.querySelector('.btn').getBoundingClientRect().width, e.clientWidth - parseFloat(getComputedStyle(e).paddingLeft) * 2]);
+    assert.ok(Math.abs(bw - cw) < 1, 'join button is full width');
   }
-  let live = page.locator('#live .season');
-  assert.equal(await live.count(), 1); // hidden seasons are not listed
+  const filled = (sel) => page.locator(sel).evaluate((e) => getComputedStyle(e).backgroundColor !== 'rgba(0, 0, 0, 0)');
+  assert.ok(await filled('#upcoming .btn >> nth=0'));
+  assert.ok(!(await filled('#notify .btn'))); // outlined while a 참여하기 is on the page
+  assert.equal(await page.locator('#notify .btn').evaluate((e) => getComputedStyle(e).borderColor), purple);
+
+  const live = page.locator('#live .season');
+  assert.equal(await live.count(), 1);
   assert.match(await live.innerText(), /운동\s+4일 남았어요\s+연말 6주 챌린지\s+11월 20일 ~ 12월 31일 · 주 4회 · 목표 24회\s+카톡방에서 진행 중$/);
+  assert.equal(await page.locator('#live a').count(), 0); // no login there, so the hub does not link into it
   await page.waitForTimeout(500);
-  assert.equal(await page.locator('.together b').count(), 0);
-  assert.equal(await page.locator('.avatar').count(), 0);
-  const heightWithout = await live.evaluate((e) => e.getBoundingClientRect().height);
-  assert.match(await page.locator('#upcoming .season').innerText(), /영어\s+5일 뒤에 시작해요\s+영어로 쓰는 감사일기\s+1월 1일 ~ 1월 14일 · 매일 · 목표 14회\s+참여하기$/);
-  assert.equal(await page.getAttribute('#upcoming a.season', 'href'), '/english/1/'); // protected by a join code, so it can be linked
-  assert.ok(await page.locator('#ended').isHidden());
-  step('/ paints without Firebase: hero, season 3 in progress, only the "카톡방" line in the row');
+  assert.equal(await page.locator('.together b, .avatar').count(), 0);
+  assert.deepEqual(await page.locator('.signed').allTextContents(), ['', '']);
+  const before = await page.locator('.season').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
+
+  assert.equal(await page.textContent('#notify-title'), '이번엔 어려워요?다음 챌린지를 알려드릴게요.');
+  assert.equal((await page.textContent('.card .card-note')).replace(/\u00a0/g, ' '), '챌린지 소식만 보내요. 한 시즌에 많아야 세 번.');
+  assert.equal(await page.getAttribute('#hub-form input[name=email]', 'placeholder'), '이메일 주소');
+  assert.equal(await page.locator('.consent-note').evaluate((e) => getComputedStyle(e).textAlign), 'left');
+  assert.equal(await page.locator('.consent-note br').count(), 0);
+  // No line is left with a single orphaned word.
+  for (const [sel, want] of [['.hero .lead', 2], ['.hero-note', 1], ['.steps li', 1], ['.season-meta', 1], ['.together-text span', 1], ['#notify-title', 2], ['.card .card-note', 1]]) {
+    assert.equal(await lines(page, sel), want, `${sel} wraps`);
+  }
+  const lastLine = await page.locator('.consent-note').evaluate((e) => {
+    const r = document.createRange(); r.selectNodeContents(e);
+    const rects = [...r.getClientRects()]; const bottom = Math.max(...rects.map((x) => x.bottom));
+    return rects.filter((x) => Math.abs(x.bottom - bottom) < 2).reduce((w, x) => w + x.width, 0);
+  });
+  assert.ok(lastLine > 90, `consent note's last line is one short word (${lastLine}px)`);
+  step('/ paints without Firebase: new hero, steps, two upcoming cards with 참여하기, live card, email form last');
 
   ({ page, res } = await open('2026-12-27'));
-  live = page.locator('#live .season');
   await page.locator('.together b').waitFor();
   assert.equal(await page.textContent('.together b'), '7명이 같이 하는 중');
   assert.deepEqual(await page.locator('.avatar').allTextContents(), ['A', '하', 'E', '십', '써']);
-  assert.equal(await live.evaluate((e) => e.getBoundingClientRect().height), heightWithout);
+  await page.waitForFunction(() => document.querySelector('.signed')?.textContent);
+  assert.deepEqual(await page.locator('.signed').allTextContents(), ['3명이 신청했어요', '']); // hidden when nobody has signed up
+  assert.deepEqual(await page.locator('.season').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height)), before);
   if (shots) await page.screenshot({ path: `${shots}/hub-1-live.png`, fullPage: true });
-  step('the count and up to five initials load afterwards, and the card does not change height');
-
-  // No login on the check-in screen, so the hub must not lead strangers into it.
-  assert.equal(await page.locator('#live a').count(), 0);
-  assert.equal(await live.evaluate((e) => e.tagName), 'DIV');
-  step('the season card is information only: the hub has no link into the check-in screen');
+  step('counts load afterwards (live: people and initials; upcoming: sign-ups) and no card changes height');
 
   // Inline signup: both categories on, same validation as /notify, tagged utm_source=hub.
   assert.ok(await page.isChecked('#hub-form input[value=exercise]'));
@@ -101,12 +128,12 @@ try {
   assert.deepEqual(f.categories.arrayValue.values.map((v) => v.stringValue), ['english']);
   assert.equal(f.source.mapValue.fields.utm_source.stringValue, 'hub');
   assert.equal(f.source.mapValue.fields.page.stringValue, '/');
-  assert.equal(await page.locator('.btn:visible').count(), 0); // the one purple button is gone once used
   if (shots) await page.screenshot({ path: `${shots}/hub-3-signed-up.png`, fullPage: true });
   step('inline signup on the hub stores the email with utm_source=hub and shows the confirmation');
 
   ({ page } = await open('2026-11-19'));
   assert.match(await page.locator('#upcoming .season').first().innerText(), /내일 시작해요/); // soonest first
+  assert.equal(await page.locator('#upcoming .season').first().evaluate((e) => e.tagName), 'DIV'); // season 3 has no join code: information only
   assert.ok(await page.locator('#live').isHidden());
   step('the day before the start it is listed under upcoming');
 
@@ -122,20 +149,22 @@ try {
   if (shots) await page.screenshot({ path: `${shots}/hub-2-ended-dark.png`, fullPage: true });
   step('live through the Jan 1 bonus day; from Jan 2 it moves to past challenges');
 
+  // Long after everything has ended: the email form is the one action, right under the hero.
+  ({ page } = await open('2027-06-01'));
+  assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('main > :not([hidden]):not(noscript)')].map((e) => e.id || e.className)), ['hero', 'empty', 'notify', 'ended']);
+  assert.equal(await page.textContent('#notify-title'), '다음 챌린지,열리면 알려드릴게요.');
+  assert.ok(await page.locator('#notify .btn').evaluate((e) => getComputedStyle(e).backgroundColor !== 'rgba(0, 0, 0, 0)')); // filled when it is the only action
+  step('with nothing open, the email form moves up under the hero and its button is filled');
+
+  ({ page } = await open('2026-12-27'));
   const w = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
   assert.ok(w[0] <= w[1], `horizontal scroll ${w}`);
-  assert.equal(await page.locator('.btn:visible').count(), 1); // exactly one filled purple button
   const small = await page.evaluate(() => [...document.querySelectorAll('a, button, .toggle span')].filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect().height).filter((h) => h < 44));
   assert.deepEqual(small, []);
-  assert.ok(!(await page.content()).includes('—'));
-  const nf = await page.goto(BASE + '/no/such/page');
-  assert.equal(nf.status(), 404);
+  assert.ok(!(await page.locator('body').innerText()).includes('—'));
+  assert.equal((await page.goto(BASE + '/nope/nothing')).status(), 404);
   step('375px: no horizontal scroll, tap targets ≥ 44px, no em-dashes; unknown paths still return 404');
-
   console.log('\nAll hub e2e checks passed');
-} catch (e) {
-  console.error(e);
-  process.exitCode = 1;
 } finally {
   await browser.close();
   web.kill();

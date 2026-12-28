@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 // End-to-end check of the season-ended (results) screen at 375px against the Firebase emulators.
 // Run: npm run e2e:ended
 import { spawn } from 'node:child_process';
@@ -108,6 +109,11 @@ try {
   assert.deepEqual(await jan2.locator('.intro .chip').allTextContents(), ['운동', '종료']);
   assert.equal(await jan2.textContent('.result-total b'), '3번'); // the Jan 1 bonus day counts
   assert.equal(await jan2.locator('.tile').nth(2).innerText().then((t) => t.replace(/\s+/g, ' ')), '6주 같이 한 기간');
+  // It points to the next season of the same category, not to the English season already running.
+  assert.equal(await jan2.textContent('.next-label'), '다음 시즌');
+  assert.equal(await jan2.textContent('.next-card h2'), JSON.parse(readFileSync(new URL('../challenges.json', import.meta.url))).find((c) => c.category === 'exercise' && c.slug === '4').title);
+  assert.equal(await jan2.textContent('.next-date'), '1월 4일에 시작해요');
+  assert.equal(await jan2.getAttribute('.next-card input[name=email]', 'placeholder'), '이메일 주소');
   assert.equal(await jan2.locator('.section-title').count(), 0); // nobody reached 24, so no finishers section
   assert.ok(!(await jan2.locator('main').innerText()).includes('달성한 사람이 없어요'));
   if (shots) await jan2.screenshot({ path: `${shots}/ended-2-season3-jan2.png`, fullPage: true });

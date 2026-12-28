@@ -17,40 +17,49 @@ function el(tag, cls, text) {
 // A season's check-in screen has no login, so the hub only links to seasons marked
 // `protected` (ones that need a join code) and to ended ones, whose page is read-only results.
 // Others are shown as information only; their participants use the link shared in the group chat.
-function card(c, today, cta, live) {
-  const open = c.protected === true || seasonState(c, today) === 'ended';
-  const a = el(open ? 'a' : 'div', live ? 'season is-live' : 'season');
+function card(c, today, kind) {
+  const open = c.protected === true || kind === 'ended';
+  const join = open && kind === 'upcoming'; // the page's main action
+  const a = el(open ? 'a' : 'div', kind === 'live' || join ? 'season is-live' : 'season');
   if (open) a.href = `/${c.category}/${c.slug}/`;
   const top = el('div', 'season-top');
   top.append(el('span', 'chip', categoryLabel(c.category)), el('span', 'season-note', seasonNote(c, today)));
   a.append(top, el('b', 'season-title', c.title), el('span', 'season-meta', koMeta(c)));
-  if (live) {
+  const key = `${c.category}-${c.slug}`;
+  if (kind === 'live') {
     // The row's height is reserved, so filling in the count later moves nothing.
     const row = el('div', 'together');
-    row.dataset.key = `${c.category}-${c.slug}`;
+    row.dataset.key = key;
     const text = el('div', 'together-text');
     text.append(el('span', '', open ? '지금 진행 중' : '카톡방에서 진행 중'));
     row.append(el('div', 'avatars'), text);
     a.append(row);
   }
-  if (open && cta) a.append(el('span', 'season-cta', cta));
+  if (join) {
+    const n = el('span', 'signed'); // "{N}명이 신청했어요", filled in after first paint; its line is reserved
+    n.dataset.key = key;
+    a.append(n, el('span', 'btn', '참여하기'));
+  } else if (open) {
+    a.append(el('span', 'season-cta', kind === 'ended' ? '결과 보기' : kind === 'live' ? '체크인하러 가기' : '자세히 보기'));
+  }
   return a;
 }
 
-function fill(id, list, today, cta) {
+function fill(id, list, today) {
   $(id).hidden = !list.length;
-  $(`${id}-list`).replaceChildren(...list.map((c) => card(c, today, cta, id === 'live')));
+  $(`${id}-list`).replaceChildren(...list.map((c) => card(c, today, id)));
 }
 
-/** After first paint: how many people are in each live season, with up to five initials. */
-async function loadTogether() {
-  const rows = [...document.querySelectorAll('.together[data-key]')];
+/** After first paint: who is in each live season (count and up to five initials), and how many signed up for each upcoming one. */
+async function loadCounts() {
+  const rows = [...document.querySelectorAll('.together[data-key], .signed[data-key]')];
   if (!rows.length) return;
   try {
     const { listParticipants } = await import('./api.js');
     await Promise.all(rows.map(async (row) => {
       const people = await listParticipants(row.dataset.key);
       if (!people.length || !row.isConnected) return;
+      if (row.classList.contains('signed')) { row.textContent = `${people.length}명이 신청했어요`; return; }
       row.querySelector('.avatars').replaceChildren(...people.slice(0, 5).map((p) => {
         const a = el('span', 'avatar', [...p.name.trim()][0]?.toUpperCase() || '');
         a.setAttribute('aria-hidden', 'true');
@@ -58,7 +67,7 @@ async function loadTogether() {
       }));
       row.querySelector('.together-text').prepend(el('b', '', `${people.length}명이 같이 하는 중`));
     }));
-  } catch { /* the second line alone is fine */ }
+  } catch { /* the cards read fine without the numbers */ }
 }
 
 async function load() {
@@ -67,12 +76,23 @@ async function load() {
     const res = await fetch('/challenges.json', { cache: 'no-store' });
     if (!res.ok) throw new Error(res.status);
     const g = groupSeasons(await res.json(), today);
-    fill('live', g.live, today, '체크인하러 가기');
-    fill('upcoming', g.upcoming, today, '참여하기');
-    fill('ended', g.ended, today, '결과 보기');
-    $('empty').hidden = g.live.length + g.upcoming.length > 0;
+    fill('upcoming', g.upcoming, today);
+    fill('live', g.live, today);
+    fill('ended', g.ended, today);
+    const any = g.live.length + g.upcoming.length > 0;
+    const joinable = document.querySelector('#upcoming .btn') !== null;
+    $('empty').hidden = any;
+    $('steps').hidden = !joinable;
+    // With nothing open, the email form is the page's one action and sits right under the hero.
+    const notify = $('notify');
+    if (any) $('ended').before(notify); else $('upcoming').before(notify);
+    $('notify-title').replaceChildren(...(any
+      ? ['이번엔 어려워요?', document.createElement('br'), '다음 챌린지를 알려드릴게요.']
+      : ['다음 챌린지,', document.createElement('br'), '열리면 알려드릴게요.']));
+    // One filled purple button per card: when a 참여하기 is on the page, the email button is outlined.
+    notify.querySelector('.btn')?.classList.toggle('btn-outline', joinable);
     $('error').hidden = true;
-    loadTogether();
+    loadCounts();
   } catch {
     $('error').hidden = false;
   }

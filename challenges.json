@@ -8,7 +8,8 @@
     "end_date": "2026-12-31",
     "bonus_date": "2027-01-01",
     "goal": 24,
-    "weekly_target": 4
+    "weekly_target": 4,
+    "week_start": "start"
   },
   {
     "category": "english",
@@ -21,6 +22,18 @@
     "weekly_target": 7,
     "protected": true,
     "open_chat_url": "https://open.kakao.com/o/g3wLO8wf"
+  },
+  {
+    "category": "exercise",
+    "slug": "4",
+    "community_label": "오늘도 했다",
+    "title": "[시즌 이름]",
+    "start_date": "2027-01-04",
+    "end_date": "2027-02-14",
+    "goal": 24,
+    "weekly_target": 4,
+    "protected": true,
+    "open_chat_url": "[오픈챗 링크]"
   },
   {
     "category": "exercise",
