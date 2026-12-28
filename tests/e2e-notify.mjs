@@ -48,6 +48,8 @@ try {
   assert.equal(await p.locator('#consent, .choice').count(), 0); // same form as the hub: no checkbox
   assert.equal(await p.textContent('.consent-note'), '알림 받기를 누르면챌린지 소식 이메일 수신에 동의합니다.');
   assert.equal(await p.textContent('.lead'), '받고 싶은 소식을 골라 주세요.');
+  assert.equal((await p.textContent('.card-note')).replace(/\u00a0/g, ' '), '챌린지 소식만 보내요. 한 시즌에 많아야 세 번.');
+  assert.equal(await p.locator('.card-note').evaluate((e) => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight))), 1);
   await shot(p, 'notify-1-form');
   step('/notify returns 200, Korean, both categories preselected, consent stated under the button');
 
