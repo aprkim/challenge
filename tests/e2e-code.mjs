@@ -112,7 +112,7 @@ try {
   // A season without a gate is exactly as before.
   const d = await phone();
   await d.goto(BASE + '/test/t1/');
-  await d.getByText('이름을 골라 시작하세요').waitFor();
+  await d.locator('#newname').waitFor();
   await d.fill('#newname', '자유');
   await d.click('text=참여하기');
   await d.getByText('자유 님으로 계속하기').waitFor();

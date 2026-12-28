@@ -134,7 +134,7 @@ function viewWelcome() {
       ${state.joinError ? `<div class="field-error" role="alert">${esc(state.joinError)}</div>` : ''}
     </form>
     <div class="cta-wrap">
-      <button type="button" class="btn cta" data-action="continue" ${picked ? '' : 'disabled'} data-focus="continue">${picked ? esc(T().continueAs(picked.name)) : T().pickFirst}</button>
+      ${state.participants.length ? `<button type="button" class="btn cta" data-action="continue" ${picked ? '' : 'disabled'} data-focus="continue">${picked ? esc(T().continueAs(picked.name)) : T().pickFirst}</button>` : ''}
       <div class="footnote">${T().footnote}</div>
     </div>
   </main>`;

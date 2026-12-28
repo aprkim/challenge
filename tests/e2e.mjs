@@ -64,10 +64,10 @@ try {
   assert.equal(await a.getAttribute('.site-header .wordmark', 'href'), 'https://aprkim.com');
   assert.equal(await a.getAttribute('.site-header .site-name', 'href'), '/');
   assert.equal(await a.locator('.site-footer').count(), 1);
-  assert.equal(await a.locator('.cta').textContent(), '이름을 골라 시작하세요');
-  assert.ok(await a.locator('.cta').isDisabled());
+  assert.equal(await a.locator('.cta').count(), 0); // nobody has joined, so there is no name to pick yet
+  assert.equal(await a.locator('#newname').count(), 1);
   assert.equal(await a.locator('.names').count(), 0);
-  step(`/exercise → /exercise/${current.slug} (current), /exercise/003 → /exercise/3, Welcome copy, CTA disabled`);
+  step(`/exercise → /exercise/${current.slug} (current), /exercise/003 → /exercise/3, Welcome copy, no pick-a-name button while empty`);
 
   await a.fill('#newname', 'April');
   await a.press('#newname', 'Enter');
