@@ -122,7 +122,6 @@ function viewWelcome() {
     .map((p) => `<button type="button" class="name-btn" data-action="pick" data-id="${esc(p.id)}" aria-pressed="${p.id === state.picked}" data-focus="pick-${esc(p.id)}">${esc(p.name)}</button>`)
     .join('');
   const any = state.participants.length > 0;
-  const footnote = `<div class="footnote">${T().footnote}</div>`;
   // Order: pick a nickname, confirm it right under the list, and only then the card for newcomers.
   // The one filled purple button is "continue as …"; with nobody on the sheet yet it is the card's.
   return `
@@ -133,7 +132,6 @@ function viewWelcome() {
       <div class="section-title">${T().who}</div>
       <div class="names">${names}</div>
       ${picked ? `<button type="button" class="btn cta" data-action="continue" data-focus="continue">${esc(T().continueAs(picked.name))}</button>` : ''}
-      ${footnote}
     </div>` : ''}
     <form class="join${picked ? ' dim' : ''}" data-action="join" novalidate>
       <label for="newname">${T().newHere}</label>
@@ -143,7 +141,6 @@ function viewWelcome() {
       </div>
       ${state.joinError ? `<div class="field-error" role="alert">${esc(state.joinError)}</div>` : ''}
     </form>
-    ${any ? '' : footnote}
   </main>`;
 }
 

@@ -28,8 +28,6 @@ body.has-nav .wrap { padding-bottom: calc(var(--nav-h) + 20px + env(safe-area-in
 .join.dim { opacity: .5; }
 .join-row .btn { margin-top: 0; }
 .names + .cta { margin-top: 12px; }
-.section > .footnote { margin-top: 10px; }
-.join + .footnote { margin-top: 12px; }
 .join label { font-size: var(--fs-sm); font-weight: 700; }
 .join-note { margin: -6px 0 0; font-size: var(--fs-xs); color: var(--muted); }
 .join > input {

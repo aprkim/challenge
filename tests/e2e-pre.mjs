@@ -121,7 +121,7 @@ try {
   // The live nickname screen: before a pick, after a pick, adding a new nickname.
   await fresh.getByText('처음이라면 닉네임을 등록해 주세요').waitFor();
   assert.equal(await fresh.locator('.cta').count(), 0); // no continue button until a nickname is picked
-  assert.equal(await fresh.textContent('.footnote'), '부담 없이, 한 날만 체크해요.');
+  assert.equal(await fresh.locator('.footnote').count(), 0); // the nickname screen says nothing about checking in
   assert.equal(await fresh.textContent('.join .btn'), '등록하기');
   // No filled purple button yet: 등록하기 is outlined, on the same tint as the hub's notify card.
   const look = () => fresh.locator('.join').evaluate((f) => { const b = getComputedStyle(f.querySelector('.btn')); return { bg: b.backgroundColor, line: b.borderTopColor, card: getComputedStyle(f).backgroundColor, opacity: getComputedStyle(f).opacity }; });
@@ -138,8 +138,8 @@ try {
   await shot(fresh, 'live-1-before-pick-light');
   await fresh.getByRole('button', { name: '하늘이', exact: true }).click();
   assert.equal(await fresh.textContent('.cta'), '하늘이 님으로 계속하기');
-  // Order: names, continue, footnote, then the card, which steps back while a nickname is picked.
-  const tops = await fresh.evaluate(() => ['.names', '.cta', '.footnote', '.join'].map((q) => document.querySelector(q).getBoundingClientRect().top));
+  // Order: names, continue, then the card, which steps back while a nickname is picked.
+  const tops = await fresh.evaluate(() => ['.names', '.cta', '.join'].map((q) => document.querySelector(q).getBoundingClientRect().top));
   assert.deepEqual(tops, [...tops].sort((x, y) => x - y));
   assert.equal(await fresh.locator('.welcome .btn:not(.btn-outline)').count(), 1); // one filled button
   await fresh.waitForTimeout(250);
