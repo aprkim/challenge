@@ -21,7 +21,7 @@ function card(c, today, kind) {
   // People join in the open chat, so an upcoming season's button goes there, not to its page.
   const chat = kind === 'upcoming' && /^https:\/\//.test(c.open_chat_url || '') ? c.open_chat_url : '';
   const open = !chat && (c.protected === true || kind === 'ended');
-  const a = el(open ? 'a' : 'div', kind === 'live' || chat ? 'season is-live' : 'season');
+  const a = el(open ? 'a' : 'div', chat ? 'season is-live has-join' : kind === 'live' ? 'season is-live' : 'season');
   if (open) a.href = `/${c.category}/${c.slug}/`;
   const top = el('div', 'season-top');
   top.append(el('span', 'chip', categoryLabel(c.category)), el('span', 'season-note', seasonNote(c, today)));
@@ -37,7 +37,7 @@ function card(c, today, kind) {
     a.append(row);
   }
   if (kind === 'upcoming') {
-    const n = el('span', 'signed'); // "{N}명이 준비됐어요", filled in after first paint; its line is reserved
+    const n = el('span', 'signed'); // "{N}명이 준비됐어요", filled in after first paint; the line takes no space while empty
     n.dataset.key = key;
     a.append(n);
   }
@@ -90,7 +90,6 @@ async function load() {
     const any = g.live.length + g.upcoming.length > 0;
     const joinable = document.querySelector('#upcoming .btn') !== null;
     $('empty').hidden = any;
-    $('steps').hidden = !joinable;
     // With nothing open, the email form is the page's one action and sits right under the hero.
     const notify = $('notify');
     if (any) $('ended').before(notify); else $('upcoming').before(notify);
