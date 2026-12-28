@@ -87,7 +87,7 @@ function viewCode() {
     ${seasonHead(state.challenge)}
     <form class="join" data-action="code" novalidate>
       <label for="code">참여 코드를 입력하세요</label>
-      <p class="join-note">카톡방에 올라온 코드예요. 이 기기에서는 한 번만 넣으면 돼요.</p>
+      <p class="join-note">카톡방 공지에 있는 코드를 넣어 주세요.</p>
       <input id="code" name="code" type="text" placeholder="참여 코드" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" data-keep="code" data-focus="code">
       ${state.joinError ? `<div class="field-error" role="alert">${esc(state.joinError)}</div>` : ''}
       <button type="submit" class="btn cta" ${state.joining ? 'disabled' : ''}>${state.joining ? '확인하는 중…' : '들어가기'}</button>
