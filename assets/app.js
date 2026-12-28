@@ -121,26 +121,29 @@ function viewWelcome() {
   const names = state.participants
     .map((p) => `<button type="button" class="name-btn" data-action="pick" data-id="${esc(p.id)}" aria-pressed="${p.id === state.picked}" data-focus="pick-${esc(p.id)}">${esc(p.name)}</button>`)
     .join('');
+  const any = state.participants.length > 0;
+  const footnote = `<div class="footnote">${T().footnote}</div>`;
+  // Order: pick a nickname, confirm it right under the list, and only then the card for newcomers.
+  // The one filled purple button is "continue as …"; with nobody on the sheet yet it is the card's.
   return `
   <main class="page welcome">
     ${seasonHead(c)}
-    ${state.participants.length ? `
+    ${any ? `
     <div class="section">
       <div class="section-title">${T().who}</div>
       <div class="names">${names}</div>
+      ${picked ? `<button type="button" class="btn cta" data-action="continue" data-focus="continue">${esc(T().continueAs(picked.name))}</button>` : ''}
+      ${footnote}
     </div>` : ''}
-    <form class="join" data-action="join" novalidate>
+    <form class="join${picked ? ' dim' : ''}" data-action="join" novalidate>
       <label for="newname">${T().newHere}</label>
       <div class="join-row">
         <input id="newname" name="name" type="text" placeholder="${T().namePh}" maxlength="20" autocomplete="off" enterkeyhint="done" spellcheck="false">
-        <button type="submit" class="btn-ink" ${state.joining ? 'disabled' : ''}>${state.joining ? T().joining : T().join}</button>
+        <button type="submit" class="btn ${any ? 'btn-outline' : ''}" ${state.joining ? 'disabled' : ''}>${state.joining ? T().joining : T().join}</button>
       </div>
       ${state.joinError ? `<div class="field-error" role="alert">${esc(state.joinError)}</div>` : ''}
     </form>
-    <div class="cta-wrap">
-      ${state.participants.length ? `<button type="button" class="btn cta" data-action="continue" ${picked ? '' : 'disabled'} data-focus="continue">${picked ? esc(T().continueAs(picked.name)) : T().pickFirst}</button>` : ''}
-      <div class="footnote">${T().footnote}</div>
-    </div>
+    ${any ? '' : footnote}
   </main>`;
 }
 
@@ -561,6 +564,16 @@ async function boot() {
     render();
   }
 }
+
+// Tapping the new-nickname field means "I am not one of these": the pick is dropped and the card is
+// clear again. Done in place, without a re-render, so the keyboard and the caret stay put.
+app.addEventListener('focusin', (e) => {
+  if (e.target.id !== 'newname' || state.view !== 'welcome' || !state.picked) return;
+  state.picked = null;
+  app.querySelector('.welcome .cta')?.remove();
+  for (const b of app.querySelectorAll('.name-btn[aria-pressed="true"]')) b.setAttribute('aria-pressed', 'false');
+  e.target.closest('.join')?.classList.remove('dim');
+});
 
 app.addEventListener('click', (e) => {
   const el = e.target.closest('[data-action]');

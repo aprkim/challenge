@@ -171,7 +171,8 @@ try {
   // --- Not you? ---
   await a.click('text=내 체크인');
   await a.click('text=다른 닉네임으로');
-  await a.getByText('계속하기').waitFor();
+  await a.getByText('내 닉네임을 눌러 주세요').waitFor();
+  assert.equal(await a.locator('.cta').count(), 0); // nothing picked, so no continue button
   await a.reload();
   await a.getByText('내 닉네임을 눌러 주세요').waitFor();
   step('"Not you?" clears identity and returns to Welcome');

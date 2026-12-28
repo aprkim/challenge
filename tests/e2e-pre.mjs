@@ -120,10 +120,12 @@ try {
 
   // The live nickname screen: before a pick, after a pick, adding a new nickname.
   await fresh.getByText('처음이라면 닉네임을 등록해 주세요').waitFor();
-  assert.equal(await fresh.textContent('.cta'), '계속하기'); // no instructions inside a disabled button
-  assert.ok(await fresh.locator('.cta').isDisabled());
+  assert.equal(await fresh.locator('.cta').count(), 0); // no continue button until a nickname is picked
   assert.equal(await fresh.textContent('.footnote'), '부담 없이, 한 날만 체크해요.');
-  assert.equal(await fresh.textContent('.btn-ink'), '등록하기');
+  assert.equal(await fresh.textContent('.join .btn'), '등록하기');
+  // No filled purple button yet: 등록하기 is outlined, on the same tint as the hub's notify card.
+  const look = () => fresh.locator('.join').evaluate((f) => { const b = getComputedStyle(f.querySelector('.btn')); return { bg: b.backgroundColor, line: b.borderTopColor, card: getComputedStyle(f).backgroundColor, opacity: getComputedStyle(f).opacity }; });
+  assert.deepEqual(await look(), { bg: 'rgba(0, 0, 0, 0)', line: 'rgb(107, 90, 144)', card: 'rgb(246, 244, 250)', opacity: '1' });
   // The placeholder fits its field at 375px.
   const ph = await fresh.locator('#newname').evaluate((e) => {
     const c = document.createElement('canvas').getContext('2d');
@@ -136,12 +138,25 @@ try {
   await shot(fresh, 'live-1-before-pick-light');
   await fresh.getByRole('button', { name: '하늘이', exact: true }).click();
   assert.equal(await fresh.textContent('.cta'), '하늘이 님으로 계속하기');
+  // Order: names, continue, footnote, then the card, which steps back while a nickname is picked.
+  const tops = await fresh.evaluate(() => ['.names', '.cta', '.footnote', '.join'].map((q) => document.querySelector(q).getBoundingClientRect().top));
+  assert.deepEqual(tops, [...tops].sort((x, y) => x - y));
+  assert.equal(await fresh.locator('.welcome .btn:not(.btn-outline)').count(), 1); // one filled button
+  await fresh.waitForTimeout(250);
+  assert.equal((await look()).opacity, '0.5');
+  // Tapping the field drops the pick and brings the card back.
+  await fresh.locator('#newname').focus();
+  await fresh.waitForTimeout(250);
+  assert.equal(await fresh.locator('.cta').count(), 0);
+  assert.equal(await fresh.locator('.name-btn[aria-pressed="true"]').count(), 0);
+  assert.equal((await look()).opacity, '1');
+  assert.ok(await fresh.locator('#newname').evaluate((e) => e === document.activeElement));
   await shot(fresh, 'live-2-after-pick-light');
   await fresh.fill('#newname', '새사람');
-  await fresh.click('.btn-ink');
+  await fresh.click('.join .btn');
   await fresh.getByText('새사람 님으로 계속하기').waitFor();
   await shot(fresh, 'live-3-added-light');
-  step('live season: 계속하기 disabled before a pick, named after a pick, and after adding a nickname');
+  step('live season: 계속하기 appears under the list after a pick; the card dims, and tapping its field unpicks');
 
   if (shots) {
     const d = await phone('2026-12-28', 'dark');
