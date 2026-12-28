@@ -55,7 +55,9 @@ function head({ title, description, path, script, css = ['site'], noindex, site,
     '<meta property="og:image:height" content="630">',
     '<meta name="twitter:card" content="summary_large_image">',
     path && !noindex ? `<link rel="canonical" href="${site}${path}">` : '',
+    '<link rel="icon" href="/favicon.ico" sizes="32x32">',
     `<link rel="icon" href="${withV('/assets/icon.svg')}" type="image/svg+xml">`,
+    '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
     '<link rel="preconnect" href="https://fonts.googleapis.com">',
     '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
     '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">',
@@ -102,6 +104,13 @@ export async function build(root = ROOT) {
       title: `${c.title} · ${SITE_NAME}`,
       description: `${koMeta(c)}. April과 함께하는 ${label} 챌린지예요.` })));
   }
+
+  // sitemap.xml: the hub, each category, and every season open to the public. Not /unsubscribe/,
+  // /notify/ or /admin/, and no hidden or join-code seasons.
+  const open = challenges.filter((c) => !c.hidden && !c.protected);
+  const paths = ['/', ...new Set(open.map((c) => `/${c.category}/`)), ...open.map((c) => `/${c.category}/${c.slug}/`)];
+  out.set('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${
+    paths.map((p) => `  <url><loc>${site}${p}</loc></url>`).join('\n')}\n</urlset>\n`);
   return out;
 }
 

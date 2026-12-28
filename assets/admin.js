@@ -41,13 +41,14 @@ function el(tag, cls, text) {
 export function dedupe(rows) {
   const by = new Map();
   for (const r of [...rows].sort((a, b) => a.at - b.at)) {
-    const p = by.get(r.email) || { email: r.email, categories: new Set(), at: r.at, off: false, source: r.source };
-    for (const c of r.categories) p.categories.add(c);
+    const p = by.get(r.email) || { email: r.email, all: new Set(), live: new Set(), at: r.at, off: false, source: r.source };
+    for (const c of r.categories) { p.all.add(c); if (!r.unsubscribed) p.live.add(c); }
     if (r.unsubscribed) p.offAt = Math.max(p.offAt || 0, r.offAt || r.at); else p.onAt = Math.max(p.onAt || 0, r.at);
     p.off = p.offAt !== undefined && p.offAt >= (p.onAt || 0);
     by.set(r.email, p);
   }
-  return [...by.values()].map((p) => ({ ...p, categories: [...p.categories] })).sort((a, b) => b.at - a.at);
+  // Someone still receiving gets the categories of their live rows only; an unsubscribed row adds none.
+  return [...by.values()].map(({ all, live, ...p }) => ({ ...p, categories: [...(p.off ? all : live)] })).sort((a, b) => b.at - a.at);
 }
 
 function render() {

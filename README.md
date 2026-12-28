@@ -42,7 +42,8 @@ Add `"hidden": true` to an entry to keep it reachable by its URL (e.g. `/exercis
 `subscribers/{random token}` → `{ email, categories: ['exercise','english'], source: { page, utm_* }, consentAt, unsubscribed, participant?, unsubscribedAt? }`
 
 - The token is made on the visitor's device and is the unsubscribe link. The rules let anyone create a row and set `unsubscribed: true` on a token they hold, and let nobody edit or delete. Only the owner's user id (pinned in `isOwner()`) can read or list, on `/admin/`.
-- The same address can sign up twice (the site can't read the list to check). Dedupe by email when sending, and treat an address as unsubscribed if any of its rows is.
+- The same address can sign up twice (the site can't read the list to check). **Sending rule: one email per address.** Group rows by `email`. If the latest thing that address did was unsubscribe (its newest `unsubscribedAt` is later than its newest live row's `consentAt`), leave it out. Otherwise it receives, for the categories of its rows that are not unsubscribed, added together. `dedupe()` in `assets/admin.js` does exactly this for the `/admin/` list and CSV; there is no sending script yet, and it must use the same rule.
+- Robots: `robots.txt` on challenge.aprkim.com is served by Cloudflare, not by this repo. `sitemap.xml` is written by the build.
 - **After changing `firestore.rules`, publish them** (step 1 of "Go live"). Until the `subscribers` rules are published, signups are rejected.
 
 ## Development
@@ -71,6 +72,7 @@ Run `npm run build` after changing any page, anything in `assets/`, or `challeng
 - The site address is read from `SITE_URL` if set, otherwise from the `CNAME` file. It is not written anywhere else.
 - `npm test` fails if the built pages are stale.
 - `node scripts/make-og.mjs` redraws the link-preview image `assets/og.png`.
+- `node scripts/make-icons.mjs` redraws `/favicon.ico` and `/apple-touch-icon.png` from `assets/icon.svg`.
 
 ## Join codes
 

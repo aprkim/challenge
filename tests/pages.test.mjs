@@ -36,6 +36,7 @@ test('every season and category has its own page with its own preview tags', () 
 test('pages are Korean, share one asset version, and never hardcode the domain outside the head', () => {
   const versions = new Set();
   for (const [p, content] of pages) {
+    if (!p.endsWith('.html')) continue; // sitemap.xml carries the site address by design
     assert.match(content, /<html lang="ko">/, p);
     for (const m of content.matchAll(/\?v=([0-9a-f]+)/g)) versions.add(m[1]);
     const body = content.slice(content.indexOf('</head>'));
@@ -56,4 +57,18 @@ test('challenges.json entries are complete', () => {
     assert.ok(c.end_date >= c.start_date);
     assert.ok(!/^0\d/.test(c.slug), `${c.slug}: numeric slugs have no leading zeros (the app redirects 03 → 3)`);
   }
+});
+
+test('sitemap lists the hub, categories and public seasons only; every page links the icons', () => {
+  const locs = [...pages.get('sitemap.xml').matchAll(/<loc>https:\/\/[^/]+(\/[^<]*)<\/loc>/g)].map((m) => m[1]);
+  const list = JSON.parse(read('challenges.json'));
+  const open = list.filter((c) => !c.hidden && !c.protected);
+  assert.deepEqual(locs, ['/', ...new Set(open.map((c) => `/${c.category}/`)), ...open.map((c) => `/${c.category}/${c.slug}/`)]);
+  assert.ok(locs.includes('/english/1/') && !locs.some((p) => /unsubscribe|notify|admin/.test(p)));
+  for (const [p, html] of pages) {
+    if (!p.endsWith('.html')) continue;
+    assert.match(html, /<link rel="icon" href="\/favicon\.ico" sizes="32x32">/, p);
+    assert.match(html, /<link rel="apple-touch-icon" href="\/apple-touch-icon\.png">/, p);
+  }
+  assert.equal(readFileSync(new URL('../favicon.ico', import.meta.url)).readUInt16LE(2), 1); // an .ico file
 });
