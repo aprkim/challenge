@@ -90,6 +90,7 @@ async function load(user) {
   } catch (e) {
     show('list', false);
     show('codes', false);
+    show('reset', false);
     if (e?.code === 'permission-denied') {
       $('uid').textContent = user.uid;
       show('denied', true);
@@ -103,7 +104,7 @@ async function load(user) {
 onAuthStateChanged(auth, (user) => {
   if (user) return load(user);
   people = [];
-  for (const id of ['list', 'denied', 'signout', 'codes']) show(id, false);
+  for (const id of ['list', 'denied', 'signout', 'codes', 'reset']) show(id, false);
   show('signin', true);
   $('status').textContent = 'April만 볼 수 있는 페이지예요.';
 });
@@ -153,7 +154,9 @@ async function showCodes() {
 
 async function loadSeasons() {
   try {
-    const list = (await (await fetch('/challenges.json', { cache: 'no-store' })).json()).filter((c) => c.protected);
+    const all = await (await fetch('/challenges.json', { cache: 'no-store' })).json();
+    loadReset(all);
+    const list = all.filter((c) => c.protected);
     show('codes', list.length > 0);
     $('code-season').replaceChildren(...list.map((c) => {
       const o = el('option', '', `${LABELS[c.category] || c.category} · ${c.title}`);
@@ -163,6 +166,52 @@ async function loadSeasons() {
     showCodes();
   } catch { show('codes', false); }
 }
+// Clearing a season's attendance sheet. Only seasons that have not started are offered, so a
+// running season's check-ins can never be picked here.
+let resetPeople = [];
+async function showReset() {
+  const key = $('reset-season').value;
+  $('reset-go').disabled = true;
+  if (!key) return;
+  try {
+    resetPeople = (await getDocs(collection(db, 'challenges', key, 'participants'))).docs;
+    const names = resetPeople.map((d) => d.data().name);
+    $('reset-status').textContent = names.length ? `${names.length}명: ${names.join(', ')}` : '출석부가 비어 있어요.';
+    $('reset-go').textContent = names.length ? `${names.length}명 지우기` : '지우기';
+    $('reset-go').disabled = !names.length;
+  } catch { $('reset-status').textContent = '출석부를 불러오지 못했어요.'; }
+}
+function loadReset(all) {
+  const d = new Date();
+  const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const list = all.filter((c) => c.start_date > today);
+  show('reset', list.length > 0);
+  $('reset-season').replaceChildren(...list.map((c) => {
+    const o = el('option', '', `${LABELS[c.category] || c.category} · ${c.title}`);
+    o.value = `${c.category}-${c.slug}`;
+    return o;
+  }));
+  showReset();
+}
+$('reset-season').addEventListener('change', showReset);
+$('reset-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const key = $('reset-season').value;
+  const title = $('reset-season').selectedOptions[0]?.textContent || key;
+  if (!resetPeople.length || !confirm(`${title}\n닉네임 ${resetPeople.length}개를 지워요. 되돌릴 수 없어요.`)) return;
+  $('reset-go').disabled = true;
+  try {
+    const batch = writeBatch(db);
+    for (const d of resetPeople) batch.delete(d.ref);
+    await batch.commit();
+    await showReset();
+    $('reset-status').textContent = '다 지웠어요. 출석부가 비어 있어요.';
+  } catch {
+    $('reset-status').textContent = '지우지 못했어요. Firebase 규칙을 새로 게시했는지 확인해 주세요.';
+    $('reset-go').disabled = false;
+  }
+});
+
 $('code-copy').addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText($('code-link').textContent);

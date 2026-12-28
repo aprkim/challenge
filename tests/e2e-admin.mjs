@@ -127,6 +127,40 @@ try {
   assert.equal((await fetch(`${DOCS}/codes/thanks2027`, { headers: owner })).status, 200);
   step('owner saves a join code for a protected season and gets the link to share');
 
+  // Clearing the sheet of a season that has not started: started seasons are not offered.
+  const sheet = (key) => fetch(`http://localhost:8085/v1/projects/demo-challenge/databases/(default)/documents/challenges/${key}/participants`, { headers: owner }).then((r) => r.json()).then((j) => (j.documents || []).length);
+  const person = async (key, name) => assert.ok((await fetch(`http://localhost:8085/v1/projects/demo-challenge/databases/(default)/documents/challenges/${key}/participants?documentId=${encodeURIComponent(name)}`, { method: 'POST', headers: owner, body: JSON.stringify({ fields: { name: { stringValue: name }, createdAt: { timestampValue: '2026-12-20T00:00:00Z' }, dates: { arrayValue: { values: [] } } } }) })).ok);
+  for (const n of ['test1', '테스트']) await person('test-t3', n);
+  await person('test-t1', 'real');
+  await p.reload();
+  await p.locator('#reset').waitFor();
+  const options = await p.locator('#reset-season option').evaluateAll((els) => els.map((e) => e.value));
+  assert.ok(options.includes('test-t3'));
+  assert.ok(!options.includes('test-t1') && !options.includes('test-t0') && !options.includes('exercise-3')); // nothing that has started
+  await p.selectOption('#reset-season', 'test-t3');
+  await p.getByText('2명: test1, 테스트').waitFor();
+  assert.equal(await p.textContent('#reset-go'), '2명 지우기');
+  p.once('dialog', (d) => d.dismiss());
+  await p.click('#reset-go');
+  assert.equal(await sheet('test-t3'), 2); // cancelling the confirmation deletes nothing
+  p.once('dialog', (d) => { assert.match(d.message(), /닉네임 2개를 지워요\. 되돌릴 수 없어요\./); d.accept(); });
+  await p.click('#reset-go');
+  await p.getByText('다 지웠어요. 출석부가 비어 있어요.').waitFor();
+  assert.equal(await sheet('test-t3'), 0);
+  assert.equal(await sheet('test-t1'), 1); // other seasons are untouched
+  assert.ok(await p.locator('#reset-go').isDisabled());
+  // Nobody but the owner can delete, whatever the screen offers.
+  const anon = await ctx.newPage();
+  await anon.goto(BASE + '/notify/');
+  assert.equal(await anon.evaluate(async (SDK) => {
+    const { deleteDoc, doc } = await import(`${SDK}/firebase-firestore.js`);
+    const { db, ready } = await import('/assets/firebase.js');
+    await ready();
+    return deleteDoc(doc(db, 'challenges', 'test-t1', 'participants', 'real')).then(() => 'ALLOWED', (e) => e.code);
+  }, SDK), 'permission-denied');
+  await anon.close();
+  step('owner clears the sheet of a season that has not started; started seasons are not offered; others cannot delete');
+
   // The public pages still use their own anonymous session and still cannot read the list.
   const pub = await ctx.newPage();
   await pub.goto(BASE + '/notify/');
