@@ -150,7 +150,8 @@ try {
     for (const mode of ['light', 'dark']) {
       const h = await phone('2026-12-28', mode);
       await h.goto(BASE + '/');
-      await h.waitForFunction(() => [...document.querySelectorAll('.signed')].some((e) => e.textContent));
+      await h.locator('#upcoming .season').first().waitFor();
+      await h.waitForTimeout(800);
       await shot(h, `hub-${mode}`);
     }
   }

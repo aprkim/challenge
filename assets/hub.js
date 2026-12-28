@@ -37,7 +37,8 @@ function card(c, today, kind) {
     row.append(el('div', 'avatars'), text);
     a.append(row);
   }
-  if (kind === 'upcoming') {
+  // No count while the room is not open yet: nobody new can have got in.
+  if (kind === 'upcoming' && !(hasChat && !chat)) {
     const n = el('span', 'signed'); // "{N}명이 준비됐어요", filled in after first paint; the line takes no space while empty
     n.dataset.key = key;
     a.append(n);
