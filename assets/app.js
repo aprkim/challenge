@@ -169,7 +169,7 @@ function viewEnded() {
       ${o ? `<div class="next-label">${upcoming ? '다음 시즌' : '지금 진행 중인 시즌'}</div>` : ''}
       <h2>${o ? esc(o.title) : '다음 챌린지, 열리면 알려드릴게요.'}</h2>
       ${o ? `<div class="next-date">${upcoming ? `${koDate(o.start_date)}에 시작해요` : esc(koRange(o))}</div>` : ''}
-      <p class="next-note">챌린지 열릴 때만 메일을 보내요.</p>
+      <p class="next-note">챌린지&nbsp;소식만&nbsp;보내요. 한&nbsp;시즌에&nbsp;많아야&nbsp;세&nbsp;번.</p>
       ${signedUp ? `<div class="form-done" role="status"><b>신청됐어요.</b><span>${esc(doneText(signedUp))}</span></div>` : `
       <form class="nform" data-notify novalidate>
         <input name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="you@example.com" aria-label="이메일" enterkeyhint="done" data-keep="ended-email" data-focus="ended-email">

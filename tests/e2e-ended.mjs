@@ -59,6 +59,8 @@ try {
   assert.equal(await p.locator('.next-label').count(), 0); // no other visible season
   assert.equal(await p.textContent('.next-card h2'), '다음 챌린지, 열리면 알려드릴게요.');
   assert.equal(await p.locator('.next-date').count(), 0);
+  assert.equal((await p.textContent('.next-note')).replace(/\u00a0/g, ' '), '챌린지 소식만 보내요. 한 시즌에 많아야 세 번.');
+  assert.equal(await p.locator('.next-note').evaluate((e) => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight))), 1); // one line at 375px
   assert.equal(await p.getAttribute('.text-link', 'href'), '/');
   assert.equal(await p.getAttribute('.site-header .site-name', 'href'), '/');
   step('ended season: 종료 pill, totals with three tiles, finisher names, one notify card, link back to the hub');

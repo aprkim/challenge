@@ -50,7 +50,7 @@ try {
   assert.equal(await page.textContent('.hero .lead'), 'April과 함께하는 영어와 운동 챌린지!');
   assert.equal(await page.getAttribute('.wordmark', 'href'), 'https://aprkim.com');
   assert.equal(await page.textContent('.card h2'), '다음 챌린지,열리면 알려드릴게요.'); // broken after the comma on purpose
-  assert.equal(await page.textContent('.card .card-note'), '챌린지 열릴 때만 메일을 보내요.');
+  assert.equal((await page.textContent('.card .card-note')).replace(/\u00a0/g, ' '), '챌린지 소식만 보내요. 한 시즌에 많아야 세 번.');
   // The page exists to collect emails: the form comes first, then what is opening, then what is running.
   assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('main > section:not([hidden])')].map((e) => e.id || e.className)), ['hero', 'card', 'upcoming', 'live']);
   assert.equal(await page.locator('.site-header .site-name').count(), 0); // the h1 already says it
