@@ -23,7 +23,7 @@ export const STRINGS = {
     sub: (people, done) => `${s(people, 'person', 'people')} · ${done} reached the goal`, empty: 'No one has joined yet.',
     navAria: 'Views', navMine: 'My check-ins', navAll: 'Everyone',
     chatLater: (date) => `The group chat opens on ${date}. The link will be in its notice.`,
-    preReady: (n) => `${n} ready`, preTitle: 'Add your nickname to the sheet',
+    preTitle: 'Add your nickname to the sheet',
     preNote: "It doesn't have to be your real name. Use the one from the group chat.",
     preDone: (name) => `You're in, ${name}.`, preFrom: (date) => `Check in here from ${date}.`,
   },
@@ -46,7 +46,7 @@ export const STRINGS = {
     sub: (people, done) => `${people}명 참여 · ${done}명 목표 달성`, empty: '아직 참여한 사람이 없어요.',
     navAria: '화면', navMine: '내 체크인', navAll: '모두',
     chatLater: (date) => `카톡방은 ${date}에 열려요. 그때 공지에서 링크를 받을 수 있어요.`,
-    preReady: (n) => `${n}명이 준비됐어요`, preTitle: '출석부에 닉네임을 올려 주세요',
+    preTitle: '출석부에 닉네임을 올려 주세요',
     preNote: '실명이 아니어도 돼요. 카톡방\u00a0닉네임과\u00a0같게\u00a0해\u00a0주세요.', // breaks after the first sentence, never mid-phrase
     preDone: (name) => `등록됐어요, ${name} 님.`, preFrom: (date) => `${date}부터 여기서 체크인해요.`,
   },

@@ -141,21 +141,15 @@ function viewWelcome() {
 
 /**
  * Before the start date the page is the attendance sheet being filled in: register the
- * nickname you will check in under, and see who else is ready. No check-ins yet.
+ * nickname you will check in under. No list of who else registered, and no check-ins yet.
  */
 function viewPre() {
   const c = state.challenge;
   const p = me();
-  const people = state.participants;
   const start = lang() === 'en' ? monthDay(c.start_date, 'en') : koDate(c.start_date);
   return `
   <main class="page welcome">
     ${seasonHead(c)}
-    ${people.length ? `
-    <div class="section">
-      <div class="section-title">${T().preReady(people.length)}</div>
-      <ul class="pills">${people.map((x) => `<li>${esc(x.name)}</li>`).join('')}</ul>
-    </div>` : ''}
     ${p ? `
     <div class="pre-done" role="status">
       <b>${esc(T().preDone(p.name))}</b>

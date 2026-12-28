@@ -34,6 +34,7 @@ async function phone(date, colorScheme = 'light') {
   await page.clock.setFixedTime(new Date(`${date}T12:00:00`));
   return page;
 }
+const sheet = () => fetch(`${DOCS}/challenges/exercise-4/participants`, { headers: owner }).then((r) => r.json()).then((j) => (j.documents || []).length);
 const shot = (page, name) => shots && page.screenshot({ path: `${shots}/${name}.png`, fullPage: true });
 const step = (s) => console.log('✓ ' + s);
 const URL4 = BASE + '/exercise/4/?code=test1234';
@@ -61,11 +62,14 @@ try {
   step('pre-start with nobody registered: header, one card, one full-width 등록하기');
 
   for (const [i, n] of ['하늘이', 'Ella', '십파운드'].entries()) await person('exercise-4', n, `2026-12-2${i}T00:00:00Z`);
-  await a.getByText('3명이 준비됐어요').waitFor(); // the list is live
-  assert.deepEqual(await a.locator('.pills li').allTextContents(), ['하늘이', 'Ella', '십파운드']);
-  assert.equal(await a.locator('.pills button, .pills a, .pills [tabindex]').count(), 0); // read-only
+  await a.reload();
+  await a.getByText('출석부에 닉네임을 올려 주세요').waitFor();
+  // Others being on the sheet changes nothing here: no count and no list of nicknames.
+  const body = await a.locator('main').innerText();
+  assert.ok(!/준비됐어요|하늘이|Ella|십파운드/.test(body));
+  assert.equal(await a.locator('.pills, .names, .name-btn').count(), 0);
   await shot(a, 'pre-2-three-light');
-  step('with three registered: the count and read-only nickname pills');
+  step('with three registered the page looks the same: no count, no nicknames');
 
   await a.click('text=등록하기'); // empty: nothing happens
   assert.equal(await a.locator('.pre-done').count(), 0);
@@ -76,7 +80,7 @@ try {
   await a.click('text=등록하기');
   await a.locator('.pre-done').waitFor();
   assert.match(await a.locator('.pre-done').innerText(), /^등록됐어요, 민지 님\.\s+1월 11일부터 여기서 체크인해요\.\s+다른 닉네임으로$/);
-  await a.getByText('4명이 준비됐어요').waitFor();
+  assert.equal(await sheet(), 4);
   assert.equal(await a.locator('form.join, .howto, a[href*="open.kakao"], .nav, .calendar').count(), 0); // no form, no open-chat button, no check-in screen
   await shot(a, 'pre-3-done-light');
   step('registering shows the done state: nickname, start date, a link to change it');
@@ -90,7 +94,7 @@ try {
   await a.fill('#newname', 'ella'); // an existing nickname selects that person
   await a.click('text=등록하기');
   await a.getByText('등록됐어요, Ella 님.').waitFor();
-  await a.getByText('4명이 준비됐어요').waitFor(); // nobody was added
+  assert.equal(await sheet(), 4); // nobody was added
   step('returning visitor lands on the done state; 다른 닉네임으로 goes back; an existing nickname selects that person');
 
   const w = await a.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);

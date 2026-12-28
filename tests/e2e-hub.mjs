@@ -50,7 +50,7 @@ try {
   assert.equal(new URL(page.url()).pathname, '/'); // no redirect into a season
   assert.equal(await page.getAttribute('html', 'lang'), 'ko');
   assert.equal(await page.textContent('h1'), '오늘도 했다.');
-  assert.equal((await page.textContent('.hero .lead')).replace(/\u00a0/g, ' '), '매일 조금씩, 카톡방에서 같이 해요.');
+  assert.equal((await page.textContent('.hero .lead')).replace(/\u00a0/g, ' '), '매일 조금씩, 에이프릴과 함께 성장해요.');
   assert.equal(await page.locator('.hero-note').count(), 0);
   assert.equal(await page.getAttribute('.wordmark', 'href'), 'https://aprkim.com');
   assert.equal(await page.locator('.site-header .site-name').count(), 0); // the h1 already says it

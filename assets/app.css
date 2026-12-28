@@ -42,9 +42,7 @@ body.has-nav .wrap { padding-bottom: calc(var(--nav-h) + 20px + env(safe-area-in
 .join-row input:focus { outline: none; border-color: var(--accent); }
 .btn-ink { flex: none; height: 48px; padding: 0 18px; border: 0; border-radius: 999px; font-size: var(--fs-sm); font-weight: 700; cursor: pointer; }
 .btn-ink:disabled { opacity: .6; }
-/* Before the start: who is on the sheet (read-only), and the registered state. */
-.pills { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.pills li { padding: 8px 14px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: var(--fs-sm); font-weight: 600; }
+/* Before the start: the registered state. */
 .pre-done { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 18px; border-radius: var(--radius); background: var(--tint); font-size: var(--fs-sm); }
 .pre-done b { font-size: var(--fs-md); }
 .pre-done span { color: var(--muted); }

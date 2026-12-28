@@ -78,7 +78,7 @@ export async function build(root = ROOT) {
   const out = new Map();
   const H = (o) => head({ ...o, site, ...ver });
 
-  const hubDesc = '매일 조금씩, 카톡방에서 같이 해요.';
+  const hubDesc = '매일 조금씩, 에이프릴과 함께 성장해요.';
   out.set('index.html', withHead(await src('index.html'), H({ title: SITE_NAME, description: hubDesc, path: '/', script: 'hub' })));
   out.set('notify/index.html', withHead(await src('notify/index.html'), H({
     title: `챌린지 알림 받기 · ${SITE_NAME}`, description: '운동, 영어 챌린지가 열릴 때 메일로 알려드려요.', path: '/notify/', script: 'notify' })));
