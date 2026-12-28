@@ -19,13 +19,13 @@ export function seasonState(c, today) {
 }
 
 export const koRange = (c) => `${koDate(c.start_date)} ~ ${koDate(c.end_date)}`;
-/** '주 4회', or '매일' for a season with a check-in every day. */
-export const koPace = (c) => (c.weekly_target >= 7 ? '매일' : `주 ${c.weekly_target}회`);
+/** '주 4회'; '매일' for a season with a check-in every day; '주중 매일' for one with `days: "weekdays"` (Monday to Friday). */
+export const koPace = (c) => (c.days === 'weekdays' ? '주중 매일' : c.weekly_target >= 7 ? '매일' : `주 ${c.weekly_target}회`);
 /** '11월 20일 ~ 12월 31일 · 주 4회 · 목표 24회' */
 export const koMeta = (c) => `${koRange(c)} · ${koPace(c)} · 목표 ${c.goal}회`;
 /** The same line in the season's language: 'Nov 20 to Dec 31 · 4 times a week · Goal 24' */
 export const metaLine = (c, lang = 'ko') => (lang === 'en'
-  ? `${monthDay(c.start_date, 'en')} to ${monthDay(c.end_date, 'en')} · ${c.weekly_target >= 7 ? 'Every day' : `${c.weekly_target} times a week`} · Goal ${c.goal}`
+  ? `${monthDay(c.start_date, 'en')} to ${monthDay(c.end_date, 'en')} · ${c.days === 'weekdays' ? 'Weekdays' : c.weekly_target >= 7 ? 'Every day' : `${c.weekly_target} times a week`} · Goal ${c.goal}`
   : koMeta(c));
 /** Whole weeks the season ran, e.g. 6. */
 export const seasonWeeks = (c) => Math.max(1, Math.round((diffDays(c.start_date, c.end_date) + 1) / 7));

@@ -77,8 +77,11 @@ export function buildCalendar(c, checked, today, lang = 'ko') {
     const isToday = date === today;
     const future = date > today;
     const label = date === c.start_date || date.endsWith('-01') ? monthDay(date, lang) : String(Number(date.slice(8)));
-    const aria = lang === 'en' ? monthDay(date, 'en') + (isToday ? ', today' : '') : koDate(date) + (isToday ? ', 오늘' : '');
-    return { date, label, checked: isChecked, today: isToday, future, aria };
+    // `days: "weekdays"`: Saturday and Sunday are rest days. They can still be checked, and count like any other day.
+    const rest = c.days === 'weekdays' && diffDays(mondayOf(date), date) >= 5;
+    const aria = (lang === 'en' ? monthDay(date, 'en') + (isToday ? ', today' : '') : koDate(date) + (isToday ? ', 오늘' : ''))
+      + (rest ? (lang === 'en' ? ', rest day' : ', 쉬는 날') : '');
+    return { date, label, checked: isChecked, today: isToday, future, rest, aria };
   };
 
   const weeks = [];

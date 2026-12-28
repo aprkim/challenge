@@ -17,7 +17,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE_NAME = '오늘도 했다';
 const LABELS = { exercise: '운동', english: '영어' };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const koDate = (s) => `${Number(s.slice(5, 7))}월 ${Number(s.slice(8))}일`;
+import { koMeta } from '../assets/seasons.js';
 
 async function siteUrl(root) {
   if (process.env.SITE_URL) return process.env.SITE_URL.replace(/\/+$/, '');
@@ -100,7 +100,7 @@ export async function build(root = ROOT) {
     const label = LABELS[c.category] || c.category;
     out.set(`${c.category}/${c.slug}/index.html`, withHead(shell, H({ ...app, path: `/${c.category}/${c.slug}/`, noindex: !!c.hidden,
       title: `${c.title} · ${SITE_NAME}`,
-      description: `${koDate(c.start_date)} ~ ${koDate(c.end_date)} · ${c.weekly_target >= 7 ? '매일' : `주 ${c.weekly_target}회`} · 목표 ${c.goal}회. April과 함께하는 ${label} 챌린지예요.` })));
+      description: `${koMeta(c)}. April과 함께하는 ${label} 챌린지예요.` })));
   }
   return out;
 }

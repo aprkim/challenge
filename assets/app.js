@@ -219,7 +219,7 @@ function viewEnded() {
 }
 
 function dayButton(cell, extraClass = '') {
-  const cls = ['day', extraClass, cell.label.length > 5 ? 'long' : '', cell.checked ? 'checked' : '', cell.today ? 'today' : '', cell.future ? 'future' : '']
+  const cls = ['day', extraClass, cell.label.length > 5 ? 'long' : '', cell.checked ? 'checked' : '', cell.today ? 'today' : '', cell.future ? 'future' : '', cell.rest ? 'rest' : '']
     .filter(Boolean).join(' ');
   return `<button type="button" class="${cls}" data-action="toggle" data-date="${cell.date}" data-focus="d-${cell.date}"
     aria-label="${esc(cell.aria)}" aria-pressed="${cell.checked}" ${cell.future ? 'disabled' : ''}>

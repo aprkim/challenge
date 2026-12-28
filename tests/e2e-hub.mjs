@@ -61,7 +61,7 @@ try {
 
   const up = page.locator('#upcoming .season');
   assert.equal(await up.count(), 2); // English on Jan 1, exercise season 4 on Jan 11; hidden seasons are not listed
-  assert.match(await up.first().innerText(), /영어\s+5일 뒤에 시작\s+영어로 쓰는 감사일기\s+하루 한 줄 영어 감사일기로 새해를\s시작해요\.\s+1월 1일 ~ 1월 14일 · 매일 · 목표 14회\s+카톡방 들어가기$/);
+  assert.match(await up.first().innerText(), /영어\s+5일 뒤에 시작\s+영어로 쓰는 감사일기\s+하루 한 줄 영어 감사일기로 새해를\s시작해요\.\s+1월 1일 ~ 1월 14일 · 주중 매일 · 목표 10회\s+카톡방 들어가기$/);
   assert.match(await up.nth(1).innerText(), /운동\s+15일 뒤에 시작\s+새해 4주 챌린지\s+주 4회 운동으로 2027년을 건강하게\s시작해요\.\s+1월 11일 ~ 2월 7일 · 주 4회 · 목표 16회\s+카톡방은 1월 2일에 열려요$/);
   // People join in the open chat: the button goes there in a new tab, and the card itself is not a link.
   assert.equal(await page.locator('#upcoming a.season').count(), 0);

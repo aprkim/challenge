@@ -109,3 +109,15 @@ test('week_start "start" keeps the old rows and count', () => {
   assert.equal(cal.weeks.length, 6);
   assert.ok(cal.weeks.flat().every(Boolean));
 });
+
+test('days: "weekdays" marks Saturday and Sunday as rest days; they can be checked and count like any day', () => {
+  const eng = { start_date: '2027-01-01', end_date: '2027-01-14', goal: 10, weekly_target: 5, days: 'weekdays' };
+  const cal = buildCalendar(eng, new Set(['2027-01-01', '2027-01-02']), '2027-01-04');
+  const all = cal.weeks.flat().filter(Boolean);
+  assert.deepEqual(all.filter((d) => d.rest).map((d) => d.date), ['2027-01-02', '2027-01-03', '2027-01-09', '2027-01-10']);
+  assert.equal(all.filter((d) => !d.rest).length, 10); // the goal is every weekday of the season
+  assert.equal(cal.weeks[0][5].future, false); // a past Saturday stays tappable
+  assert.match(cal.weeks[0][5].aria, /쉬는 날$/);
+  assert.equal(cal.count, 2); // the Saturday check-in counts toward the 10
+  assert.equal(buildCalendar({ ...eng, days: undefined }, new Set(), '2027-01-04').weeks.flat().filter((d) => d && d.rest).length, 0);
+});

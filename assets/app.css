@@ -91,6 +91,8 @@ body.has-nav .wrap { padding-bottom: calc(var(--nav-h) + 20px + env(safe-area-in
 .day.long .num { font-size: .85em; letter-spacing: -.02em; }
 .day.today { border: 2px solid var(--accent); }
 .day.future { background: transparent; color: var(--muted); border: 1.5px dashed var(--line); opacity: .75; }
+/* Rest days (weekends of a weekdays-only season): quieter number, still tappable. */
+.day.rest:not(.checked) .num { color: var(--muted); font-weight: 500; }
 .day.checked { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .day:active:not(:disabled) { transform: scale(0.96); }
 .bonus-row { display: flex; align-items: center; gap: 12px; margin-top: 6px; }

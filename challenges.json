@@ -19,9 +19,10 @@
     "description": "하루 한 줄 영어 감사일기로 새해를 시작해요.",
     "start_date": "2027-01-01",
     "end_date": "2027-01-14",
-    "goal": 14,
-    "weekly_target": 7,
-    "open_chat_url": "https://open.kakao.com/o/g3wLO8wf"
+    "goal": 10,
+    "weekly_target": 5,
+    "open_chat_url": "https://open.kakao.com/o/g3wLO8wf",
+    "days": "weekdays"
   },
   {
     "category": "exercise",
