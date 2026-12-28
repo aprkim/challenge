@@ -14,18 +14,18 @@
 <meta property="og:title" content="수신 거부 · 오늘도 했다">
 <meta property="og:description" content="오늘도 했다 챌린지 소식 이메일 수신 거부">
 <meta property="og:url" content="https://challenge.lihallc.com/unsubscribe/">
-<meta property="og:image" content="https://challenge.lihallc.com/assets/og.png?v=8975c47ad0">
+<meta property="og:image" content="https://challenge.lihallc.com/assets/og.png?v=784f56cbf3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/assets/icon.svg?v=8975c47ad0" type="image/svg+xml">
+<link rel="icon" href="/assets/icon.svg?v=784f56cbf3" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="/assets/site.css?v=8975c47ad0">
-<script type="importmap">{"imports":{"/assets/admin.js":"/assets/admin.js?v=8975c47ad0","/assets/api.js":"/assets/api.js?v=8975c47ad0","/assets/app.js":"/assets/app.js?v=8975c47ad0","/assets/dates.js":"/assets/dates.js?v=8975c47ad0","/assets/firebase.js":"/assets/firebase.js?v=8975c47ad0","/assets/hub.js":"/assets/hub.js?v=8975c47ad0","/assets/notify-form.js":"/assets/notify-form.js?v=8975c47ad0","/assets/notify.js":"/assets/notify.js?v=8975c47ad0","/assets/seasons.js":"/assets/seasons.js?v=8975c47ad0","/assets/strings.js":"/assets/strings.js?v=8975c47ad0","/assets/subscribers.js":"/assets/subscribers.js?v=8975c47ad0","/assets/unsubscribe.js":"/assets/unsubscribe.js?v=8975c47ad0","/config.js":"/config.js?v=8975c47ad0"}}</script>
-<script type="module" src="/assets/unsubscribe.js?v=8975c47ad0"></script>
+<link rel="stylesheet" href="/assets/site.css?v=784f56cbf3">
+<script type="importmap">{"imports":{"/assets/admin.js":"/assets/admin.js?v=784f56cbf3","/assets/api.js":"/assets/api.js?v=784f56cbf3","/assets/app.js":"/assets/app.js?v=784f56cbf3","/assets/dates.js":"/assets/dates.js?v=784f56cbf3","/assets/firebase.js":"/assets/firebase.js?v=784f56cbf3","/assets/hub.js":"/assets/hub.js?v=784f56cbf3","/assets/notify-form.js":"/assets/notify-form.js?v=784f56cbf3","/assets/notify.js":"/assets/notify.js?v=784f56cbf3","/assets/seasons.js":"/assets/seasons.js?v=784f56cbf3","/assets/strings.js":"/assets/strings.js?v=784f56cbf3","/assets/subscribers.js":"/assets/subscribers.js?v=784f56cbf3","/assets/unsubscribe.js":"/assets/unsubscribe.js?v=784f56cbf3","/config.js":"/config.js?v=784f56cbf3"}}</script>
+<script type="module" src="/assets/unsubscribe.js?v=784f56cbf3"></script>
 </head>
 <body>
 <div class="wrap">
@@ -36,6 +36,11 @@
   <main>
     <h1 id="title">수신 거부하는 중이에요.</h1>
     <p class="lead" id="text">잠시만 기다려 주세요.</p>
+    <form class="nform" id="form" novalidate hidden>
+      <input id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="이메일 주소" aria-label="이메일" enterkeyhint="done">
+      <button type="submit" class="btn" id="submit">수신거부</button>
+      <p class="error" id="error" role="alert" hidden></p>
+    </form>
     <div id="actions" hidden>
       <button type="button" class="btn" id="retry" hidden>다시 시도하기</button>
       <a class="btn btn-ghost" href="/">오늘도 했다 홈으로</a>

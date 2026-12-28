@@ -63,12 +63,12 @@ try {
 
   const a = await phone();
   await a.goto(BASE + '/test/t2/');
-  await a.getByText('Enter the join code').waitFor();
+  await a.getByText('참여 코드를 입력하세요').waitFor();
   assert.equal(await a.locator('.name-btn, #newname, .day').count(), 0);
   assert.equal(await a.textContent('h1'), '코드 테스트 챌린지');
   // Someone without the code is pointed to the group chat, where the link is shared.
   assert.equal(await a.getAttribute('.howto a', 'href'), 'https://open.kakao.com/o/test');
-  assert.match(await a.locator('.howto').innerText(), /No code yet\?\s+Join the open chat to get the link\.\s+Join the open chat/);
+  assert.match(await a.locator('.howto').innerText(), /아직 코드가 없나요\?\s+오픈채팅방에 들어오면 참여 링크를 받을 수 있어요\.\s+오픈채팅방 들어가기/);
   if (shots) await a.screenshot({ path: `${shots}/code-1-ask.png`, fullPage: true });
   step('a protected season asks for the join code before showing names or check-ins');
 
@@ -80,13 +80,13 @@ try {
 
   await a.fill('#code', 'nope1234');
   await a.click('.cta');
-  await a.getByText("That code doesn't match. Check the group chat again.").waitFor();
+  await a.getByText('코드가 맞지 않아요. 카톡방에서 다시 확인해 주세요.').waitFor();
   await a.fill('#code', ' Thanks2027 '); // capitals and spaces are forgiven
   await a.press('#code', 'Enter');
-  await a.getByText("Who's checking in?").waitFor();
+  await a.getByText('누가 체크인하나요?').waitFor();
   await a.fill('#newname', '새사람');
-  await a.click('button.btn-ink');
-  await a.click('text=Continue as 새사람');
+  await a.click('text=참여하기');
+  await a.click('text=새사람 님으로 계속하기');
   await a.locator('.day.today').click();
   await a.locator('.day.today.checked').waitFor();
   await a.waitForTimeout(500);
@@ -101,21 +101,21 @@ try {
 
   const b = await phone();
   await b.goto(BASE + '/test/t2/?code=thanks2027');
-  await b.getByText("Who's checking in?").waitFor();
+  await b.getByText('누가 체크인하나요?').waitFor();
   assert.equal(new URL(b.url()).search, ''); // the code does not stay in the address bar
   assert.deepEqual(await b.locator('.name-btn').allTextContents(), ['기존', '새사람']);
   const c = await phone();
   await c.goto(BASE + '/test/t2/?code=wrong999');
-  await c.getByText("The code in that link doesn't match. Check the group chat again.").waitFor();
+  await c.getByText('링크의 코드가 맞지 않아요. 카톡방에서 다시 확인해 주세요.').waitFor();
   step('a link from the group chat carrying the code lets people in without typing; a wrong one asks');
 
   // A season without a gate is exactly as before.
   const d = await phone();
   await d.goto(BASE + '/test/t1/');
-  await d.getByText('Pick your name to start').waitFor();
+  await d.getByText('이름을 골라 시작하세요').waitFor();
   await d.fill('#newname', '자유');
-  await d.click('button.btn-ink');
-  await d.getByText('Continue as 자유').waitFor();
+  await d.click('text=참여하기');
+  await d.getByText('자유 님으로 계속하기').waitFor();
   step('a season without a join code works as before');
 
   for (const page of [a, c]) {

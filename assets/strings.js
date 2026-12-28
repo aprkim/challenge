@@ -1,5 +1,5 @@
 // Words for the check-in screens (welcome, join code, my check-ins, everyone) in English and
-// Korean. A season uses English unless challenges.json says "lang": "ko". The hub, the signup
+// Korean. A season uses Korean unless challenges.json says "lang": "en". The hub, the signup
 // forms and the results screen are always Korean.
 const s = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 

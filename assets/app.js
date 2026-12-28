@@ -19,7 +19,7 @@ const state = {
   picked: null, // participant id selected on Welcome
   joining: false,
   joinError: '',
-  lang: 'en', // check-in screens: English unless the season says "lang": "ko"
+  lang: 'ko', // check-in screens: Korean unless the season says "lang": "en"
   notified: null, // categories just signed up for on the ended screen
 };
 
@@ -460,7 +460,7 @@ async function boot() {
     const challenge = all.find((c) => c.slug === slug);
     if (!challenge) { state.view = 'notfound'; render(); return; }
     state.challenge = challenge;
-    state.lang = challenge.lang === 'ko' ? 'ko' : 'en';
+    state.lang = challenge.lang === 'en' ? 'en' : 'ko';
     const today = todayLocal();
     // What the results screen points to next: the same category's next season if there is one,
     // otherwise whatever is open or opens soonest.

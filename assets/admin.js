@@ -34,13 +34,17 @@ function el(tag, cls, text) {
   return e;
 }
 
-/** One entry per address. Any unsubscribed row for an address means it is unsubscribed. */
+/**
+ * One entry per address. An address is unsubscribed when its newest row is an unsubscribed
+ * one, so signing up again after unsubscribing counts.
+ */
 export function dedupe(rows) {
   const by = new Map();
   for (const r of [...rows].sort((a, b) => a.at - b.at)) {
     const p = by.get(r.email) || { email: r.email, categories: new Set(), at: r.at, off: false, source: r.source };
     for (const c of r.categories) p.categories.add(c);
-    if (r.unsubscribed) p.off = true;
+    if (r.unsubscribed) p.offAt = Math.max(p.offAt || 0, r.offAt || r.at); else p.onAt = Math.max(p.onAt || 0, r.at);
+    p.off = p.offAt !== undefined && p.offAt >= (p.onAt || 0);
     by.set(r.email, p);
   }
   return [...by.values()].map((p) => ({ ...p, categories: [...p.categories] })).sort((a, b) => b.at - a.at);
@@ -77,7 +81,7 @@ async function load(user) {
     const snap = await getDocs(collection(db, 'subscribers'));
     people = dedupe(snap.docs.map((d) => {
       const x = d.data();
-      return { email: x.email, categories: x.categories || [], unsubscribed: !!x.unsubscribed, at: x.consentAt?.toMillis?.() ?? 0, source: x.source };
+      return { email: x.email, categories: x.categories || [], unsubscribed: !!x.unsubscribed, offAt: x.unsubscribedAt?.toMillis?.() ?? 0, at: x.consentAt?.toMillis?.() ?? 0, source: x.source };
     }));
     show('denied', false);
     show('list', true);
