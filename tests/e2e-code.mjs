@@ -66,6 +66,9 @@ try {
   await a.getByText('참여 코드를 입력하세요').waitFor();
   assert.equal(await a.locator('.name-btn, #newname, .day').count(), 0);
   assert.equal(await a.textContent('h1'), '코드 테스트 챌린지');
+  // Someone without the code is pointed to the group chat, where the link is shared.
+  assert.equal(await a.getAttribute('.howto a', 'href'), 'https://open.kakao.com/o/test');
+  assert.match(await a.locator('.howto').innerText(), /아직 코드가 없나요\?\s+오픈채팅방에 들어오면 참여 링크를 받을 수 있어요\.\s+오픈채팅방 들어가기/);
   if (shots) await a.screenshot({ path: `${shots}/code-1-ask.png`, fullPage: true });
   step('a protected season asks for the join code before showing names or check-ins');
 
@@ -120,7 +123,7 @@ try {
     const small = await page.evaluate(() => [...document.querySelectorAll('a, button, input')].map((e) => e.getBoundingClientRect()).filter((r) => r.height && r.height < 44).length);
     assert.equal(small, 0);
   }
-  assert.equal(await c.locator('.btn:visible').count(), 1);
+  assert.equal(await c.locator('.btn:not(.btn-ghost):visible').count(), 1);
   step('375px: no horizontal scroll, tap targets ≥ 44px, one purple button');
   console.log('\nAll join-code e2e checks passed');
 } finally {

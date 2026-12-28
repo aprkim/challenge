@@ -80,6 +80,9 @@ function viewState() {
   return `<main class="state"><p>${esc(state.errorMsg || '챌린지를 불러오지 못했어요.')}</p><button class="btn btn-ghost" data-action="retry">다시 시도하기</button></main>`;
 }
 
+/** The season's group chat, if challenges.json gives one (open_chat_url). Only https links are used. */
+const chatUrl = (c) => (/^https:\/\//.test(c.open_chat_url || '') ? c.open_chat_url : '');
+
 /** A protected season asks once per device for the code shared in the group chat. */
 function viewCode() {
   return `
@@ -92,6 +95,12 @@ function viewCode() {
       ${state.joinError ? `<div class="field-error" role="alert">${esc(state.joinError)}</div>` : ''}
       <button type="submit" class="btn cta" ${state.joining ? 'disabled' : ''}>${state.joining ? '확인하는 중…' : '들어가기'}</button>
     </form>
+    ${chatUrl(state.challenge) ? `
+    <div class="howto">
+      <b>아직 코드가 없나요?</b>
+      <p>오픈채팅방에 들어오면 참여 링크를 받을 수 있어요.</p>
+      <a class="btn btn-ghost" href="${esc(chatUrl(state.challenge))}" target="_blank" rel="noopener noreferrer">오픈채팅방 들어가기</a>
+    </div>` : ''}
     <a class="text-link" href="/">다른 챌린지 보기</a>
   </main>`;
 }

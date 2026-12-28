@@ -41,6 +41,9 @@ body.has-nav .wrap { padding-bottom: calc(var(--nav-h) + 20px + env(safe-area-in
 .join-row input:focus { outline: none; border-color: var(--accent); }
 .btn-ink { flex: none; height: 48px; padding: 0 18px; border: 0; border-radius: 999px; font-size: var(--fs-sm); font-weight: 700; cursor: pointer; }
 .btn-ink:disabled { opacity: .6; }
+.howto { display: flex; flex-direction: column; padding: 18px; border: 1.5px solid var(--line); border-radius: var(--radius); font-size: var(--fs-sm); }
+.howto p { margin: 2px 0 0; color: var(--muted); }
+.howto .btn { margin-top: 14px; }
 .field-error { font-size: var(--fs-xs); color: var(--error); }
 .cta-wrap { display: flex; flex-direction: column; gap: 10px; }
 .cta { margin-top: 0; }
