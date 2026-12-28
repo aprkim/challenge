@@ -170,9 +170,26 @@ try {
   await u.getByText('링크를 확인해 주세요.').waitFor();
   await u.goto(`${BASE}/unsubscribe/`);
   // Arriving from the footer link, with no token: enter the address instead.
-  await u.getByText('이메일 주소를 넣으면 챌린지 소식 메일을 더 보내지 않아요.').waitFor();
+  await u.getByText('챌린지 소식 메일을 그만 받으려면 이메일 주소를 입력해 주세요.').waitFor();
+  assert.equal(await u.textContent('#title'), '메일 수신 거부');
+  assert.equal(await u.textContent('#submit'), '수신 거부하기');
+  const gap = () => u.evaluate(() => document.querySelector('#submit').getBoundingClientRect().top - document.querySelector('#email').getBoundingClientRect().bottom);
+  const closed = await gap(); // no space is held for the error while it is hidden
+  if (shots) for (const m of ['light', 'dark']) { await u.emulateMedia({ colorScheme: m }); await u.screenshot({ path: `${shots}/unsub-form-${m}.png`, fullPage: true }); }
+  await u.emulateMedia({ colorScheme: 'light' });
   await u.click('#submit');
-  assert.equal(await u.textContent('#error'), '이메일 주소를 확인해 주세요.');
+  assert.equal(await u.textContent('#error'), '이메일 주소를 다시 확인해 주세요.');
+  // The error sits between the field and the button, lined up with the field's text.
+  const pos = await u.evaluate(() => {
+    const r = (id) => document.querySelector(id).getBoundingClientRect();
+    const e = document.querySelector('#email'); const cs = getComputedStyle(e);
+    const range = document.createRange(); range.selectNodeContents(document.querySelector('#error'));
+    return { above: r('#error').top >= r('#email').bottom && r('#error').bottom <= r('#submit').top, dx: range.getBoundingClientRect().left - (r('#email').left + parseFloat(cs.paddingLeft) + parseFloat(cs.borderLeftWidth)) };
+  });
+  assert.ok(pos.above && Math.abs(pos.dx) < 1, JSON.stringify(pos));
+  assert.ok((await gap()) > closed);
+  if (shots) for (const m of ['light', 'dark']) { await u.emulateMedia({ colorScheme: m }); await u.screenshot({ path: `${shots}/unsub-error-${m}.png`, fullPage: true }); }
+  await u.emulateMedia({ colorScheme: 'light' });
   await u.fill('#email', ' Minji@Example.com ');
   await u.click('#submit');
   await u.getByText('수신 거부 완료').waitFor();

@@ -30,7 +30,7 @@ $('form').addEventListener('submit', async (e) => {
   if (sending) return;
   const email = $('email').value.trim().toLowerCase();
   const fail = (msg) => { $('error').textContent = msg; $('error').hidden = false; };
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email) || email.length > 254) { $('email').focus(); return fail('이메일 주소를 확인해 주세요.'); }
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email) || email.length > 254) { $('email').focus(); return fail('이메일 주소를 다시 확인해 주세요.'); }
   sending = true;
   $('error').hidden = true;
   $('submit').disabled = true;
@@ -49,15 +49,15 @@ $('form').addEventListener('submit', async (e) => {
   } finally {
     sending = false;
     $('submit').disabled = false;
-    $('submit').textContent = '수신거부';
+    $('submit').textContent = '수신 거부하기';
   }
 });
 
 async function run() {
   // Someone who came from the footer link, not from an email.
   if (!token) {
-    $('title').textContent = '수신거부';
-    $('text').textContent = '이메일 주소를 넣으면 챌린지 소식 메일을 더 보내지 않아요.';
+    $('title').textContent = '메일 수신 거부';
+    $('text').textContent = '챌린지 소식 메일을 그만 받으려면 이메일 주소를 입력해 주세요.';
     $('form').hidden = false;
     return;
   }

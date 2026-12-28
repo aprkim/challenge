@@ -153,3 +153,5 @@ input[type=email]:focus { outline: none; border-color: var(--accent); }
 .season .btn { margin-top: 10px; }
 .quiet-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: 16px; font-size: var(--fs-sm); color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 .quiet-link[hidden] { display: none; }
+/* An error that belongs to the field above it: lined up with the field's text. */
+.nform .error.field-note { padding-left: 21.5px; text-align: left; }
