@@ -1,7 +1,7 @@
 import * as api from './api.js';
 import { buildCalendar, countIn, pickCurrent, progress, todayLocal } from './dates.js';
 import { monthDay } from './dates.js';
-import { categoryLabel, koDate, koRange, metaLine, seasonNote, seasonState, seasonWeeks } from './seasons.js';
+import { categoryLabel, chatOpen, chatUrl, koDate, koRange, metaLine, seasonNote, seasonState, seasonWeeks } from './seasons.js';
 import { STRINGS } from './strings.js';
 import { mountNotifyForm, savedSignup, doneText } from './notify-form.js';
 
@@ -87,9 +87,6 @@ function viewState() {
   return `<main class="state"><p>${esc(state.errorMsg || T().loadFail)}</p><button class="btn btn-ghost" data-action="retry">${T().retry}</button></main>`;
 }
 
-/** The season's group chat, if challenges.json gives one (open_chat_url). Only https links are used. */
-const chatUrl = (c) => (/^https:\/\//.test(c.open_chat_url || '') ? c.open_chat_url : '');
-
 /** A protected season asks once per device for the code shared in the group chat. */
 function viewCode() {
   return `
@@ -105,8 +102,8 @@ function viewCode() {
     ${chatUrl(state.challenge) ? `
     <div class="howto">
       <b>${T().noCode}</b>
-      <p>${T().noCodeText}</p>
-      <a class="btn btn-ghost" href="${esc(chatUrl(state.challenge))}" target="_blank" rel="noopener noreferrer">${T().openChat}</a>
+      ${chatOpen(state.challenge, todayLocal()) ? `<p>${T().noCodeText}</p>
+      <a class="btn btn-ghost" href="${esc(chatUrl(state.challenge))}" target="_blank" rel="noopener noreferrer">${T().openChat}</a>` : `<p>${esc(T().chatLater(lang() === 'en' ? monthDay(state.challenge.chat_opens, 'en') : koDate(state.challenge.chat_opens)))}</p>`}
     </div>` : ''}
     <a class="text-link" href="/">${T().others}</a>
   </main>`;

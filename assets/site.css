@@ -152,3 +152,4 @@ input[type=email]:focus { outline: none; border-color: var(--accent); }
 .quiet-link[hidden] { display: none; }
 /* An error that belongs to the field above it: lined up with the field's text. */
 .nform .error.field-note { padding-left: 21.5px; text-align: left; }
+.season-wait { display: block; margin-top: 10px; font-size: var(--fs-xs); color: var(--muted); }

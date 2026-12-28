@@ -33,7 +33,8 @@
     "goal": 16,
     "weekly_target": 4,
     "protected": true,
-    "open_chat_url": "https://open.kakao.com/o/gJPOtxxi"
+    "open_chat_url": "https://open.kakao.com/o/gJPOtxxi",
+    "chat_opens": "2027-01-02"
   },
   {
     "category": "exercise",

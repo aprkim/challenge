@@ -65,3 +65,11 @@ export function seasonNote(c, today, lang = 'ko') {
   }
   return '종료';
 }
+
+/** The season's group chat link (open_chat_url), if it is an https link. */
+export const chatUrl = (c) => (/^https:\/\//.test(c.open_chat_url || '') ? c.open_chat_url : '');
+/**
+ * Whether newcomers can be sent to the chat yet. A season can share its room with the one
+ * before it; "chat_opens" (a date) holds its button back until that earlier season is over.
+ */
+export const chatOpen = (c, today) => Boolean(chatUrl(c)) && (!c.chat_opens || today >= c.chat_opens);

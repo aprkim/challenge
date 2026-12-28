@@ -62,19 +62,19 @@ try {
   const up = page.locator('#upcoming .season');
   assert.equal(await up.count(), 2); // English on Jan 1, exercise season 4 on Jan 11; hidden seasons are not listed
   assert.match(await up.first().innerText(), /영어\s+5일 뒤에 시작\s+영어로 쓰는 감사일기\s+1월 1일 ~ 1월 14일 · 매일 · 목표 14회\s+카톡방 들어가기$/);
-  assert.match(await up.nth(1).innerText(), /운동\s+15일 뒤에 시작\s+.+\s+1월 11일 ~ 2월 7일 · 주 4회 · 목표 16회\s+카톡방 들어가기$/);
+  assert.match(await up.nth(1).innerText(), /운동\s+15일 뒤에 시작\s+.+\s+1월 11일 ~ 2월 7일 · 주 4회 · 목표 16회\s+카톡방은 1월 2일에 열려요$/);
   // People join in the open chat: the button goes there in a new tab, and the card itself is not a link.
   assert.equal(await page.locator('#upcoming a.season').count(), 0);
-  assert.deepEqual(await page.locator('#upcoming .season a.btn').evaluateAll((els) => els.map((e) => [e.href, e.target])), [['https://open.kakao.com/o/g3wLO8wf', '_blank'], ['https://open.kakao.com/o/gJPOtxxi', '_blank']]);
+  assert.deepEqual(await page.locator('#upcoming .season a.btn').evaluateAll((els) => els.map((e) => [e.href, e.target])), [['https://open.kakao.com/o/g3wLO8wf', '_blank']]); // season 4 shares the room with season 3, so its button waits until Jan 2
+  assert.equal(await page.locator('#upcoming .season').nth(1).locator('a').count(), 0);
   const purple = await page.locator('#upcoming .btn').first().evaluate((e) => getComputedStyle(e).backgroundColor);
   // A live card without a button has the neutral border.
   assert.equal(await page.locator('#live .season').evaluate((e) => getComputedStyle(e).borderColor), await page.evaluate(() => { const d = document.createElement('div'); d.style.color = 'var(--line)'; document.body.append(d); const c = getComputedStyle(d).color; d.remove(); return c; }));
-  for (let i = 0; i < 2; i++) {
-    assert.equal(await up.nth(i).evaluate((e) => getComputedStyle(e).borderColor), purple); // only cards with the join button are purple
-    assert.equal(await up.nth(i).locator('.btn').count(), 1);
-    const [bw, cw] = await up.nth(i).evaluate((e) => [e.querySelector('.btn').getBoundingClientRect().width, e.clientWidth - parseFloat(getComputedStyle(e).paddingLeft) * 2]);
-    assert.ok(Math.abs(bw - cw) < 1, 'join button is full width');
-  }
+  assert.equal(await up.nth(0).evaluate((e) => getComputedStyle(e).borderColor), purple); // only cards with the join button are purple
+  assert.notEqual(await up.nth(1).evaluate((e) => getComputedStyle(e).borderColor), purple);
+  assert.equal(await up.nth(0).locator('.btn').count(), 1);
+  const [bw, cw] = await up.nth(0).evaluate((e) => [e.querySelector('.btn').getBoundingClientRect().width, e.clientWidth - parseFloat(getComputedStyle(e).paddingLeft) * 2]);
+  assert.ok(Math.abs(bw - cw) < 1, 'join button is full width');
   const filled = (sel) => page.locator(sel).evaluate((e) => getComputedStyle(e).backgroundColor !== 'rgba(0, 0, 0, 0)');
   assert.ok(await filled('#upcoming .btn >> nth=0'));
   assert.ok(!(await filled('#notify .btn'))); // outlined while a join button is on the page
@@ -88,7 +88,7 @@ try {
   assert.equal(await page.locator('.together b, .avatar').count(), 0);
   assert.deepEqual(await page.locator('.signed').allTextContents(), ['', '']);
   // With no number the line takes no space: the button follows the meta line with one normal gap.
-  assert.deepEqual(await page.locator('#upcoming .season').evaluateAll((els) => els.map((e) => Math.round(e.querySelector('.btn').getBoundingClientRect().top - e.querySelector('.season-meta').getBoundingClientRect().bottom))), [10, 10]);
+  assert.deepEqual(await page.locator('#upcoming .season').evaluateAll((els) => els.map((e) => Math.round((e.querySelector('.btn') || e.querySelector('.season-wait')).getBoundingClientRect().top - e.querySelector('.season-meta').getBoundingClientRect().bottom))), [10, 10]);
   const before = await page.locator('.season').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
 
   assert.equal(await page.textContent('#notify-title'), '이번엔 어려워요?다음 챌린지를 알려드릴게요.');
@@ -148,6 +148,9 @@ try {
   assert.match(await page.locator('#live .season').first().innerText(), /보너스 데이예요/);
   assert.match(await page.locator('#live .season').nth(1).innerText(), /영어\s+13일 남았어요\s+영어로 쓰는 감사일기/); // both run on Jan 1
   ({ page } = await open('2027-01-02', { colorScheme: 'dark' }));
+  // Season 3 is over, so season 4's card now sends people to the room.
+  assert.deepEqual(await page.locator('#upcoming .season a.btn').evaluateAll((els) => els.map((e) => e.href)), ['https://open.kakao.com/o/gJPOtxxi']);
+  assert.equal(await page.locator('.season-wait').count(), 0);
   assert.equal(await page.locator('#live .season').count(), 1); // only the English season is left
   assert.ok(await page.locator('#empty').isHidden());
   assert.match(await page.locator('#ended .season').innerText(), /운동\s+종료\s+연말 6주 챌린지/);

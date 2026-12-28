@@ -1,7 +1,7 @@
 // /: the hub. Lists seasons from /challenges.json by state. Nothing here waits on Firebase:
 // the participant count and the signup submit load it afterwards, on demand.
 import { todayLocal } from './dates.js';
-import { categoryLabel, groupSeasons, koMeta, seasonNote, seasonState } from './seasons.js';
+import { categoryLabel, chatOpen, chatUrl, groupSeasons, koDate, koMeta, seasonNote, seasonState } from './seasons.js';
 import { mountNotifyForm, savedSignup, showInlineDone } from './notify-form.js';
 
 const $ = (id) => document.getElementById(id);
@@ -19,8 +19,9 @@ function el(tag, cls, text) {
 // Others are shown as information only; their participants use the link shared in the group chat.
 function card(c, today, kind) {
   // People join in the open chat, so an upcoming season's button goes there, not to its page.
-  const chat = kind === 'upcoming' && /^https:\/\//.test(c.open_chat_url || '') ? c.open_chat_url : '';
-  const open = !chat && (c.protected === true || kind === 'ended');
+  const hasChat = kind === 'upcoming' && Boolean(chatUrl(c));
+  const chat = hasChat && chatOpen(c, today) ? chatUrl(c) : '';
+  const open = !hasChat && (c.protected === true || kind === 'ended');
   const a = el(open ? 'a' : 'div', chat ? 'season is-live has-join' : kind === 'live' ? 'season is-live' : 'season');
   if (open) a.href = `/${c.category}/${c.slug}/`;
   const top = el('div', 'season-top');
@@ -47,6 +48,8 @@ function card(c, today, kind) {
     b.target = '_blank';
     b.rel = 'noopener noreferrer';
     a.append(b);
+  } else if (hasChat) {
+    a.append(el('span', 'season-wait', `카톡방은 ${koDate(c.chat_opens)}에 열려요`)); // the room is still the previous season's
   } else if (open) {
     a.append(el('span', 'season-cta', kind === 'ended' ? '결과 보기' : kind === 'live' ? '체크인하러 가기' : '자세히 보기'));
   }

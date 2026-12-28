@@ -46,7 +46,8 @@ try {
   const a = await phone('2026-12-28');
   await a.goto(BASE + '/exercise/4/');
   await a.getByText('참여 코드를 입력하세요').waitFor(); // a protected season still asks for its code first
-  assert.equal(await a.textContent('.howto .btn'), '카톡방 들어가기');
+  assert.equal(await a.locator('.howto a').count(), 0); // the room is still season 3's until Jan 2
+  assert.match(await a.textContent('.howto'), /카톡방은 1월 2일에 열려요\. 그때 공지에서 링크를 받을 수 있어요\./);
   await a.goto(URL4);
   await a.getByText('출석부에 닉네임을 올려 주세요').waitFor();
   assert.match(await a.locator('.intro').innerText(), /운동\s+14일 뒤에 시작\s+새해 4주 챌린지\s+1월 11일 ~ 2월 7일 · 주 4회 · 목표 16회/);
