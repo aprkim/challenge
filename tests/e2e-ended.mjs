@@ -121,8 +121,8 @@ try {
   // Inline signup: category preselected, tagged with where it came from.
   await jan2.fill('.next-card input[name=email]', 'done@example.com');
   await jan2.click('.next-card .btn');
-  await jan2.locator('.next-card .form-done').waitFor();
-  assert.match(await jan2.locator('.next-card .form-done').innerText(), /신청됐어요\.\s+운동 챌린지가 열리면 메일로 알려드릴게요\./);
+  await jan2.getByText('알림 신청 완료').waitFor();
+  assert.match(await jan2.locator('.next-card').innerText(), /^알림 신청 완료\s+운동 챌린지가 열리면 메일로 알려드릴게요\.$/);
   const docs = await fetch('http://localhost:8085/v1/projects/demo-challenge/databases/(default)/documents/subscribers', { headers: { Authorization: 'Bearer owner' } }).then((r) => r.json());
   const f = docs.documents.find((d) => d.fields.email.stringValue === 'done@example.com').fields;
   assert.deepEqual(f.categories.arrayValue.values.map((v) => v.stringValue), ['exercise']);
@@ -130,7 +130,7 @@ try {
   assert.deepEqual([src.page.stringValue, src.utm_source.stringValue, src.utm_campaign.stringValue], ['/exercise/3', 'season-end', 'exercise-3']);
   assert.equal(await jan2.locator('.btn').count(), 0);
   await jan2.reload();
-  await jan2.locator('.next-card .form-done').waitFor(); // remembered on this device
+  await jan2.getByText('알림 신청 완료').waitFor(); // remembered on this device
   step('inline signup on the results screen stores category 운동, utm_source=season-end and the season as campaign');
   step('season 3: check-in screen on Jan 1, results on Jan 2, with nothing stored');
 

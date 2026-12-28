@@ -140,7 +140,6 @@ body.has-nav .wrap { padding-bottom: calc(var(--nav-h) + 20px + env(safe-area-in
 .next-card h2 { margin: 2px 0 0; font-size: var(--fs-lg); line-height: 1.35; letter-spacing: -.01em; }
 .next-date { margin-top: 6px; font-size: var(--fs-sm); font-weight: 700; }
 .next-note { margin: 4px 0 0; font-size: var(--fs-xs); color: var(--muted); }
-.next-card .form-done { background: var(--tint); border-color: var(--tint); }
 .ended .text-link { margin-top: -6px; }
 
 /* ---------- States ---------- */

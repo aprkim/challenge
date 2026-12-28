@@ -26,7 +26,9 @@ function card(c, today, kind) {
   if (open) a.href = `/${c.category}/${c.slug}/`;
   const top = el('div', 'season-top');
   top.append(el('span', 'chip', categoryLabel(c.category)), el('span', 'season-note', seasonNote(c, today)));
-  a.append(top, el('b', 'season-title', c.title), el('span', 'season-meta', koMeta(c)));
+  a.append(top, el('b', 'season-title', c.title));
+  if (c.description) a.append(el('span', 'season-desc', c.description.replace(/ (\S+)$/, '\u00a0$1'))); // optional one-liner; no gap without it
+  a.append(el('span', 'season-meta', koMeta(c)));
   const key = `${c.category}-${c.slug}`;
   if (kind === 'live') {
     // The row's height is reserved, so filling in the count later moves nothing.
@@ -97,7 +99,7 @@ async function load() {
     // With nothing open, the email form is the page's one action and sits right under the hero.
     const notify = $('notify');
     if (any) $('ended').before(notify); else $('upcoming').before(notify);
-    $('notify-title').replaceChildren(...(any
+    $('notify-title')?.replaceChildren(...(any
       ? ['이번엔 어려워요?', document.createElement('br'), '다음 챌린지를 알려드릴게요.']
       : ['다음 챌린지,', document.createElement('br'), '열리면 알려드릴게요.']));
     // One filled purple button per card: when a join button is on the page, the email button is outlined.

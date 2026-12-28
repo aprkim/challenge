@@ -3,7 +3,7 @@ import { buildCalendar, countIn, pickCurrent, progress, todayLocal } from './dat
 import { monthDay } from './dates.js';
 import { categoryLabel, chatOpen, chatUrl, koDate, koRange, metaLine, seasonNote, seasonState, seasonWeeks } from './seasons.js';
 import { STRINGS } from './strings.js';
-import { mountNotifyForm, savedSignup, doneText } from './notify-form.js';
+import { DONE_TITLE, mountNotifyForm, savedSignup, doneText } from './notify-form.js';
 
 const app = document.getElementById('app');
 const toastEl = document.getElementById('toast');
@@ -75,6 +75,7 @@ function seasonHead(c, title = c.title) {
         ${ended ? '<span class="chip chip-grey">종료</span>' : `<span class="season-note">${esc(seasonNote(c, today, lang()))}</span>`}
       </div>
       <h1>${esc(title)}</h1>
+      ${c.description ? `<p class="season-desc">${esc(c.description.replace(/ (\S+)$/, '\u00a0$1'))}</p>` : ''}
       <div class="meta">${esc(metaLine(c, lang()))}</div>
     </div>`;
 }
@@ -202,19 +203,23 @@ function viewEnded() {
       <div class="section-title">목표 ${c.goal}번을 달성한 사람들</div>
       <ul class="finishers">${finishers.map((x) => `<li>${esc(x.p.name)}</li>`).join('')}</ul>
     </div>` : ''}
+    ${signedUp ? `
+    <div class="next-card" role="status">
+      <h2>${DONE_TITLE}</h2>
+      <p class="next-note">${esc(doneText(signedUp))}</p>
+    </div>` : `
     <div class="next-card">
       ${o ? `<div class="next-label">${upcoming ? '다음 시즌' : '지금 진행 중인 시즌'}</div>` : ''}
       <h2>${o ? esc(o.title) : '다음 챌린지, 열리면 알려드릴게요.'}</h2>
       ${o ? `<div class="next-date">${upcoming ? `${koDate(o.start_date)}에 시작해요` : esc(koRange(o))}</div>` : ''}
       <p class="next-note">챌린지&nbsp;소식만&nbsp;보내요. 한&nbsp;시즌에&nbsp;많아야&nbsp;세&nbsp;번.</p>
-      ${signedUp ? `<div class="form-done" role="status"><b>신청됐어요.</b><span>${esc(doneText(signedUp))}</span></div>` : `
       <form class="nform" data-notify novalidate>
         <input name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="이메일 주소" aria-label="이메일" enterkeyhint="done" data-keep="ended-email" data-focus="ended-email">
         <button type="submit" class="btn">알림 받기</button>
         <p class="consent-note">알림 받기를 누르면 챌린지 소식 이메일 수신에&nbsp;동의합니다.</p>
         <p class="error" data-error role="alert" hidden></p>
-      </form>`}
-    </div>
+      </form>
+    </div>`}
     <a class="text-link" href="/">다른 챌린지 보기</a>
   </main>`;
 }

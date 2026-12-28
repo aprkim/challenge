@@ -50,7 +50,7 @@ try {
   assert.match(await a.textContent('.howto'), /카톡방은 1월 2일에 열려요\. 그때 공지에서 링크를 받을 수 있어요\./);
   await a.goto(URL4);
   await a.getByText('출석부에 닉네임을 올려 주세요').waitFor();
-  assert.match(await a.locator('.intro').innerText(), /운동\s+14일 뒤에 시작\s+새해 4주 챌린지\s+1월 11일 ~ 2월 7일 · 주 4회 · 목표 16회/);
+  assert.match(await a.locator('.intro').innerText(), /운동\s+14일 뒤에 시작\s+새해 4주 챌린지\s+주 4회 운동으로 2027년을 건강하게\s시작해요\.\s+1월 11일 ~ 2월 7일 · 주 4회 · 목표 16회/);
   assert.equal(await a.getAttribute('#newname', 'placeholder'), '카톡방에서 쓰는 닉네임');
   assert.equal((await a.textContent('.join-note')).replace(/\u00a0/g, ' '), '실명이 아니어도 돼요. 카톡방 닉네임과 같게 해 주세요.');
   assert.deepEqual(await a.locator('main button').allTextContents(), ['등록하기']);
@@ -104,6 +104,7 @@ try {
   await a.locator('.calendar').waitFor();
   assert.equal(await a.textContent('.who-name'), 'Ella');
   assert.equal(await a.textContent('.who-sub'), '다른 닉네임으로');
+  assert.equal(await a.locator('.season-desc').count(), 0); // not in the in-app views
   const fresh = await phone('2027-01-11');
   await fresh.goto(URL4);
   await fresh.getByText('내 닉네임을 눌러 주세요').waitFor();

@@ -130,8 +130,6 @@ input[type=email]:focus { outline: none; border-color: var(--accent); }
 .nform input[type=email] { border-radius: 999px; padding: 12px 20px; }
 .consent-note, .card .consent-note { margin: 0; text-align: left; font-size: var(--fs-xs); line-height: 1.5; color: var(--muted); }
 .nform .error, .card .nform .error { margin: 0; font-size: var(--fs-xs); color: var(--error); }
-.form-done { display: flex; flex-direction: column; gap: 2px; margin-top: 14px; padding: 14px 16px; border-radius: 12px; background: var(--bg); border: 1.5px solid var(--line); font-size: var(--fs-sm); color: var(--muted); }
-.form-done b { color: var(--ink); }
 .text-link { display: flex; align-items: center; justify-content: center; min-height: 48px; font-size: var(--fs-sm); font-weight: 600; color: var(--accent); }
 .nform select, .nform input[type=text] { min-height: 48px; padding: 0 18px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--ink); font: inherit; font-size: var(--fs-md); }
 /* The browser's own arrow sits against the edge of a pill; draw one with room around it. */
@@ -153,3 +151,5 @@ input[type=email]:focus { outline: none; border-color: var(--accent); }
 /* An error that belongs to the field above it: lined up with the field's text. */
 .nform .error.field-note { padding-left: 21.5px; text-align: left; }
 .season-wait { display: block; margin-top: 10px; font-size: var(--fs-xs); color: var(--muted); }
+/* Optional one-line description between a season's title and its meta line. */
+.season-desc { display: block; margin: 6px 0 0; font-size: var(--fs-sm); line-height: 1.45; color: var(--ink); text-wrap: balance; word-break: keep-all; }

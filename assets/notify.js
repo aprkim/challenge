@@ -12,8 +12,10 @@ if (LABELS[only]) for (const b of form.querySelectorAll('input[name=category]'))
 
 function showDone(categories) {
   $('done-text').textContent = doneText(categories);
+  for (const id of ['ask-title', 'ask-lead']) $(id).hidden = true;
   form.hidden = true;
   done.hidden = false;
+  $('again').hidden = false;
 }
 
 // A return visit on the same device shows the confirmation instead of the form.
@@ -22,6 +24,8 @@ if (saved) showDone(saved.categories);
 
 $('again').addEventListener('click', () => {
   done.hidden = true;
+  $('again').hidden = true;
+  for (const id of ['ask-title', 'ask-lead']) $(id).hidden = false;
   form.hidden = false;
   $('email').focus();
 });

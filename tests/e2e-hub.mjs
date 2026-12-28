@@ -61,8 +61,8 @@ try {
 
   const up = page.locator('#upcoming .season');
   assert.equal(await up.count(), 2); // English on Jan 1, exercise season 4 on Jan 11; hidden seasons are not listed
-  assert.match(await up.first().innerText(), /영어\s+5일 뒤에 시작\s+영어로 쓰는 감사일기\s+1월 1일 ~ 1월 14일 · 매일 · 목표 14회\s+카톡방 들어가기$/);
-  assert.match(await up.nth(1).innerText(), /운동\s+15일 뒤에 시작\s+.+\s+1월 11일 ~ 2월 7일 · 주 4회 · 목표 16회\s+카톡방은 1월 2일에 열려요$/);
+  assert.match(await up.first().innerText(), /영어\s+5일 뒤에 시작\s+영어로 쓰는 감사일기\s+하루 한 줄 영어 감사일기로 새해를\s시작해요\.\s+1월 1일 ~ 1월 14일 · 매일 · 목표 14회\s+카톡방 들어가기$/);
+  assert.match(await up.nth(1).innerText(), /운동\s+15일 뒤에 시작\s+새해 4주 챌린지\s+주 4회 운동으로 2027년을 건강하게\s시작해요\.\s+1월 11일 ~ 2월 7일 · 주 4회 · 목표 16회\s+카톡방은 1월 2일에 열려요$/);
   // People join in the open chat: the button goes there in a new tab, and the card itself is not a link.
   assert.equal(await page.locator('#upcoming a.season').count(), 0);
   assert.deepEqual(await page.locator('#upcoming .season a.btn').evaluateAll((els) => els.map((e) => [e.href, e.target])), [['https://open.kakao.com/o/g3wLO8wf', '_blank']]); // season 4 shares the room with season 3, so its button waits until Jan 2
@@ -80,6 +80,7 @@ try {
   assert.ok(!(await filled('#notify .btn'))); // outlined while a join button is on the page
   assert.equal(await page.locator('#notify .btn').evaluate((e) => getComputedStyle(e).borderColor), purple);
 
+  assert.equal(await page.locator('#live .season-desc').count(), 0); // a season without one has no extra line
   const live = page.locator('#live .season');
   assert.equal(await live.count(), 1);
   assert.match(await live.innerText(), /운동\s+4일 남았어요\s+연말 6주 챌린지\s+11월 20일 ~ 12월 31일 · 주 4회 · 목표 24회\s+카톡방에서 진행 중$/);
@@ -97,6 +98,11 @@ try {
   assert.equal(await page.locator('.consent-note').evaluate((e) => getComputedStyle(e).textAlign), 'left');
   assert.equal(await page.locator('.consent-note br').count(), 0);
   // No line is left with a single orphaned word.
+  // A description may take two lines on a card, but never leaves one word alone on the last.
+  for (const d of await page.locator('.season-desc').all()) {
+    const last = await d.evaluate((e) => { const r = document.createRange(); r.selectNodeContents(e); const rects = [...r.getClientRects()]; const bottom = Math.max(...rects.map((x) => x.bottom)); return rects.filter((x) => Math.abs(x.bottom - bottom) < 2).reduce((w, x) => w + x.width, 0); });
+    assert.ok(last > 90, `description ends on a short line (${last}px)`);
+  }
   for (const [sel, want] of [['.hero .lead', 1], ['.season-meta', 1], ['.together-text span', 1], ['#notify-title', 2], ['.card .card-note', 1]]) {
     assert.equal(await lines(page, sel), want, `${sel} wraps`);
   }
@@ -128,8 +134,15 @@ try {
   await page.locator('#hub-form input[value=exercise]').uncheck({ force: true });
   await page.fill('#hub-form input[name=email]', 'Hub@Example.com');
   await page.click('#hub-form .btn');
-  await page.locator('.card .form-done').waitFor();
-  assert.match(await page.locator('.card .form-done').innerText(), /신청됐어요\.\s+영어 챌린지가 열리면 메일로 알려드릴게요\./);
+  await page.getByText('알림 신청 완료').waitFor();
+  // The card now holds just the two lines: no question, no promise line, no form, no inner box.
+  assert.match(await page.locator('#notify').innerText(), /^알림 신청 완료\s+영어 챌린지가 열리면 메일로 알려드릴게요\.$/);
+  assert.deepEqual(await page.locator('#notify > *').evaluateAll((els) => els.map((e) => e.tagName)), ['H2', 'P']);
+  if (shots) for (const m of ['light', 'dark']) { await page.emulateMedia({ colorScheme: m }); await page.locator('#notify').screenshot({ path: `${shots}/hub-card-done-${m}.png` }); }
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.reload();
+  await page.getByText('알림 신청 완료').waitFor(); // remembered on this device
+  assert.deepEqual(await page.locator('#notify > *').evaluateAll((els) => els.map((e) => e.tagName)), ['H2', 'P']);
   const docs = await fetch('http://localhost:8085/v1/projects/demo-challenge/databases/(default)/documents/subscribers', { headers: { Authorization: 'Bearer owner' } }).then((r) => r.json());
   const f = docs.documents.find((d) => d.fields.email.stringValue === 'hub@example.com').fields;
   assert.deepEqual(f.categories.arrayValue.values.map((v) => v.stringValue), ['english']);

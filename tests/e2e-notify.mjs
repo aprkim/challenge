@@ -49,7 +49,7 @@ try {
   assert.equal(await p.textContent('.consent-note'), '알림 받기를 누르면 챌린지 소식 이메일 수신에\u00a0동의합니다.');
   assert.equal(await p.textContent('.lead'), '받고 싶은 소식을 골라 주세요.');
   assert.equal((await p.textContent('.card-note')).replace(/\u00a0/g, ' '), '챌린지 소식만 보내요. 한 시즌에 많아야 세 번.');
-  assert.equal(await p.locator('.card-note').evaluate((e) => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight))), 1);
+  assert.equal(await p.locator('#form .card-note').evaluate((e) => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight))), 1);
   await shot(p, 'notify-1-form');
   step('/notify returns 200, Korean, both categories preselected, consent stated under the button');
 
@@ -67,6 +67,8 @@ try {
   await p.click('#submit');
   await p.locator('#done:not([hidden])').waitFor();
   assert.equal(await p.textContent('#done-text'), '영어 챌린지가 열리면 메일로 알려드릴게요.');
+  assert.match(await p.locator('#done').innerText(), /^알림 신청 완료\s+영어 챌린지가 열리면 메일로 알려드릴게요\.$/);
+  assert.ok(await p.locator('#ask-title').isHidden() && await p.locator('#ask-lead').isHidden() && await p.locator('#form').isHidden());
   await shot(p, 'notify-2-done');
   let rows = await adminList();
   assert.equal(rows.length, 1);

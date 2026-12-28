@@ -80,15 +80,16 @@ export function mountNotifyForm(form, { categories: fixed, utm, onDone } = {}) {
   });
 }
 
-/** Swap an inline form for a short confirmation. */
+export const DONE_TITLE = '알림 신청 완료';
+
+/** After a signup the card says only that, in two lines: its question, note and form go. */
 export function showInlineDone(form, categories) {
-  const box = document.createElement('div');
-  box.className = 'form-done';
-  box.setAttribute('role', 'status');
-  const b = document.createElement('b');
-  b.textContent = '신청됐어요.';
-  const span = document.createElement('span');
-  span.textContent = doneText(categories);
-  box.append(b, span);
-  form.replaceWith(box);
+  const card = form.closest('.card') || form;
+  const h = document.createElement('h2');
+  h.textContent = DONE_TITLE;
+  const p = document.createElement('p');
+  p.className = 'card-note';
+  p.textContent = doneText(categories);
+  card.setAttribute('role', 'status');
+  if (card === form) form.replaceWith(h, p); else card.replaceChildren(h, p);
 }

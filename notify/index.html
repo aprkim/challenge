@@ -13,19 +13,19 @@
 <meta property="og:title" content="챌린지 알림 받기 · 오늘도 했다">
 <meta property="og:description" content="운동, 영어 챌린지가 열릴 때 메일로 알려드려요.">
 <meta property="og:url" content="https://challenge.lihallc.com/notify/">
-<meta property="og:image" content="https://challenge.lihallc.com/assets/og.png?v=258c842508">
+<meta property="og:image" content="https://challenge.lihallc.com/assets/og.png?v=dccb217a26">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://challenge.lihallc.com/notify/">
-<link rel="icon" href="/assets/icon.svg?v=258c842508" type="image/svg+xml">
+<link rel="icon" href="/assets/icon.svg?v=dccb217a26" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="/assets/site.css?v=258c842508">
-<script type="importmap">{"imports":{"/assets/admin.js":"/assets/admin.js?v=258c842508","/assets/api.js":"/assets/api.js?v=258c842508","/assets/app.js":"/assets/app.js?v=258c842508","/assets/dates.js":"/assets/dates.js?v=258c842508","/assets/firebase.js":"/assets/firebase.js?v=258c842508","/assets/hub.js":"/assets/hub.js?v=258c842508","/assets/notify-form.js":"/assets/notify-form.js?v=258c842508","/assets/notify.js":"/assets/notify.js?v=258c842508","/assets/seasons.js":"/assets/seasons.js?v=258c842508","/assets/strings.js":"/assets/strings.js?v=258c842508","/assets/subscribers.js":"/assets/subscribers.js?v=258c842508","/assets/unsubscribe.js":"/assets/unsubscribe.js?v=258c842508","/config.js":"/config.js?v=258c842508"}}</script>
-<script type="module" src="/assets/notify.js?v=258c842508"></script>
+<link rel="stylesheet" href="/assets/site.css?v=dccb217a26">
+<script type="importmap">{"imports":{"/assets/admin.js":"/assets/admin.js?v=dccb217a26","/assets/api.js":"/assets/api.js?v=dccb217a26","/assets/app.js":"/assets/app.js?v=dccb217a26","/assets/dates.js":"/assets/dates.js?v=dccb217a26","/assets/firebase.js":"/assets/firebase.js?v=dccb217a26","/assets/hub.js":"/assets/hub.js?v=dccb217a26","/assets/notify-form.js":"/assets/notify-form.js?v=dccb217a26","/assets/notify.js":"/assets/notify.js?v=dccb217a26","/assets/seasons.js":"/assets/seasons.js?v=dccb217a26","/assets/strings.js":"/assets/strings.js?v=dccb217a26","/assets/subscribers.js":"/assets/subscribers.js?v=dccb217a26","/assets/unsubscribe.js":"/assets/unsubscribe.js?v=dccb217a26","/config.js":"/config.js?v=dccb217a26"}}</script>
+<script type="module" src="/assets/notify.js?v=dccb217a26"></script>
 </head>
 <body>
 <div class="wrap">
@@ -34,8 +34,8 @@
     <a class="site-name" href="/">오늘도 했다</a>
   </header>
   <main>
-    <h1>다음 챌린지,<br>열리면 알려드릴게요.</h1>
-    <p class="lead">받고 싶은 소식을 골라 주세요.</p>
+    <h1 id="ask-title">다음 챌린지,<br>열리면 알려드릴게요.</h1>
+    <p class="lead" id="ask-lead">받고 싶은 소식을 골라 주세요.</p>
 
     <form id="form" class="card nform" novalidate>
       <p class="card-note">챌린지&nbsp;소식만&nbsp;보내요. 한&nbsp;시즌에&nbsp;많아야&nbsp;세&nbsp;번.</p>
@@ -50,11 +50,10 @@
     </form>
 
     <section id="done" class="card done" role="status" tabindex="-1" hidden>
-      <h2>신청됐어요.</h2>
-      <p id="done-text">챌린지가 열리면 메일로 알려드릴게요.</p>
-      <a class="btn" href="/">오늘도 했다 홈으로</a>
-      <button type="button" class="link-btn" id="again">다른 이메일로 신청하기</button>
+      <h2>알림 신청 완료</h2>
+      <p class="card-note" id="done-text">챌린지가 열리면 메일로 알려드릴게요.</p>
     </section>
+    <button type="button" class="link-btn" id="again" hidden>다른 이메일로 신청하기</button>
     <noscript><p class="error">이 페이지는 자바스크립트가 필요해요.</p></noscript>
   </main>
   <footer class="site-footer">
