@@ -18,7 +18,8 @@
     "start_date": "2027-01-01",
     "end_date": "2027-01-14",
     "goal": 14,
-    "weekly_target": 7
+    "weekly_target": 7,
+    "protected": true
   },
   {
     "category": "exercise",

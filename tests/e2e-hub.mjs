@@ -65,8 +65,8 @@ try {
   assert.equal(await page.locator('.together b').count(), 0);
   assert.equal(await page.locator('.avatar').count(), 0);
   const heightWithout = await live.evaluate((e) => e.getBoundingClientRect().height);
-  assert.match(await page.locator('#upcoming .season').innerText(), /영어\s+5일 뒤에 시작해요\s+영어 감사일기 챌린지\s+1월 1일 ~ 1월 14일 · 매일 · 목표 14회$/);
-  assert.equal(await page.locator('#upcoming .season').evaluate((e) => e.tagName), 'DIV'); // not open yet
+  assert.match(await page.locator('#upcoming .season').innerText(), /영어\s+5일 뒤에 시작해요\s+영어 감사일기 챌린지\s+1월 1일 ~ 1월 14일 · 매일 · 목표 14회\s+자세히 보기$/);
+  assert.equal(await page.getAttribute('#upcoming a.season', 'href'), '/english/1/'); // protected by a join code, so it can be linked
   assert.ok(await page.locator('#ended').isHidden());
   step('/ paints without Firebase: hero, season 3 in progress, only the "카톡방" line in the row');
 
@@ -80,7 +80,7 @@ try {
   step('the count and up to five initials load afterwards, and the card does not change height');
 
   // No login on the check-in screen, so the hub must not lead strangers into it.
-  assert.equal(await page.locator('main a').count(), 0);
+  assert.equal(await page.locator('#live a').count(), 0);
   assert.equal(await live.evaluate((e) => e.tagName), 'DIV');
   step('the season card is information only: the hub has no link into the check-in screen');
 
