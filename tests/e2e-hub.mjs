@@ -51,7 +51,7 @@ try {
   assert.equal(await page.getAttribute('html', 'lang'), 'ko');
   assert.equal(await page.textContent('h1'), '오늘도 했다.');
   assert.equal((await page.textContent('.hero .lead')).replace(/\u00a0/g, ' '), '매일 조금씩, 카톡방에서 같이 해요. 운동과 영어 감사일기.');
-  assert.equal(await page.textContent('.hero-note'), '2012년부터 매일 감사일기를 쓰는 April과 함께.');
+  assert.equal(await page.locator('.hero-note').count(), 0);
   assert.equal(await page.getAttribute('.wordmark', 'href'), 'https://aprkim.com');
   assert.equal(await page.locator('.site-header .site-name').count(), 0); // the h1 already says it
   assert.equal(await page.getAttribute('.site-footer a >> nth=0', 'href'), '/unsubscribe/');
@@ -93,7 +93,7 @@ try {
   assert.equal(await page.locator('.consent-note').evaluate((e) => getComputedStyle(e).textAlign), 'left');
   assert.equal(await page.locator('.consent-note br').count(), 0);
   // No line is left with a single orphaned word.
-  for (const [sel, want] of [['.hero .lead', 2], ['.hero-note', 1], ['.steps li', 1], ['.season-meta', 1], ['.together-text span', 1], ['#notify-title', 2], ['.card .card-note', 1]]) {
+  for (const [sel, want] of [['.hero .lead', 2], ['.steps li', 1], ['.season-meta', 1], ['.together-text span', 1], ['#notify-title', 2], ['.card .card-note', 1]]) {
     assert.equal(await lines(page, sel), want, `${sel} wraps`);
   }
   const lastLine = await page.locator('.consent-note').evaluate((e) => {

@@ -143,7 +143,6 @@ input[type=email]:focus { outline: none; border-color: var(--accent); }
 .copy-row .uid { flex: 1; min-width: 0; margin: 0; }
 .copy-btn { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--accent); font: inherit; font-size: var(--fs-xs); font-weight: 600; cursor: pointer; }
 .nform > .card-note { margin: 0 0 2px; }
-.hero-note { margin: 8px 0 0; font-size: var(--fs-xs); color: var(--muted); }
 /* How it works: three numbered steps under the hero. */
 .steps { list-style: none; margin: 24px 0 0; padding: 0; counter-reset: step; display: flex; flex-direction: column; gap: 8px; font-size: var(--fs-sm); }
 .steps li { counter-increment: step; display: flex; align-items: center; gap: 10px; }
