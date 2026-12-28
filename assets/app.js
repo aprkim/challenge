@@ -210,7 +210,7 @@ function viewEnded() {
       <form class="nform" data-notify novalidate>
         <input name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="이메일 주소" aria-label="이메일" enterkeyhint="done" data-keep="ended-email" data-focus="ended-email">
         <button type="submit" class="btn">알림 받기</button>
-        <p class="consent-note">알림 받기를 누르면 챌린지 소식 이메일 수신에&nbsp;동의합니다.</p>
+        <p class="consent-note">알림 받기를 누르면 이메일&nbsp;수신에&nbsp;동의하게&nbsp;됩니다.<br>언제든 수신 거부할 수 있어요.</p>
         <p class="error" data-error role="alert" hidden></p>
       </form>
     </div>`}

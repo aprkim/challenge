@@ -92,9 +92,6 @@ async function load() {
     // With nothing open, the email form is the page's one action and sits right under the hero.
     const notify = $('notify');
     if (any) $('ended').before(notify); else $('upcoming').before(notify);
-    $('notify-title')?.replaceChildren(...(any
-      ? ['이번엔 어려워요?', document.createElement('br'), '다음 챌린지를 알려드릴게요.']
-      : ['다음 챌린지,', document.createElement('br'), '열리면 알려드릴게요.']));
     // One filled purple button per card: when a join button is on the page, the email button is outlined.
     notify.querySelector('.btn')?.classList.toggle('btn-outline', joinable);
     $('error').hidden = true;

@@ -92,26 +92,23 @@ try {
   assert.deepEqual(await page.locator('#upcoming .season').evaluateAll((els) => els.map((e) => Math.round((e.querySelector('.btn') || e.querySelector('.season-wait')).getBoundingClientRect().top - e.querySelector('.season-meta').getBoundingClientRect().bottom))), [10, 10]);
   const before = await page.locator('.season').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
 
-  assert.equal(await page.textContent('#notify-title'), '이번엔 어려워요?다음 챌린지를 알려드릴게요.');
-  assert.equal((await page.textContent('.card .card-note')).replace(/\u00a0/g, ' '), '챌린지 소식만 보내요. 한 시즌에 많아야 세 번.');
+  assert.equal((await page.textContent('#notify-title')).replace(/\u00a0/g, ' '), '챌린지가 열리면 알려드릴게요.');
+  assert.equal(await page.locator('#notify .card-note').count(), 0);
   assert.equal(await page.getAttribute('#hub-form input[name=email]', 'placeholder'), '이메일 주소');
   assert.equal(await page.locator('.consent-note').evaluate((e) => getComputedStyle(e).textAlign), 'left');
-  assert.equal(await page.locator('.consent-note br').count(), 0);
+  assert.equal((await page.locator('.consent-note').innerText()).replace(/\u00a0/g, ' '), '알림 받기를 누르면 이메일 수신에 동의하게 됩니다.\n언제든 수신 거부할 수 있어요.');
+  // One sentence per line where it fits; on a narrow card the first breaks after "누르면", never leaving a word alone.
+  const widths = await page.locator('.consent-note').evaluate((e) => { const r = document.createRange(); r.selectNodeContents(e); const by = new Map(); for (const x of r.getClientRects()) by.set(Math.round(x.top), (by.get(Math.round(x.top)) || 0) + x.width); return [...by.values()]; });
+  assert.ok(widths.length <= 3 && widths.every((w) => w > 90), `consent note lines: ${widths}`);
   // No line is left with a single orphaned word.
   // A description may take two lines on a card, but never leaves one word alone on the last.
   for (const d of await page.locator('.season-desc').all()) {
     const last = await d.evaluate((e) => { const r = document.createRange(); r.selectNodeContents(e); const rects = [...r.getClientRects()]; const bottom = Math.max(...rects.map((x) => x.bottom)); return rects.filter((x) => Math.abs(x.bottom - bottom) < 2).reduce((w, x) => w + x.width, 0); });
     assert.ok(last > 90, `description ends on a short line (${last}px)`);
   }
-  for (const [sel, want] of [['.hero .lead', 1], ['.season-meta', 1], ['.together-text span', 1], ['#notify-title', 2], ['.card .card-note', 1]]) {
+  for (const [sel, want] of [['.hero .lead', 1], ['.season-meta', 1], ['.together-text span', 1]]) {
     assert.equal(await lines(page, sel), want, `${sel} wraps`);
   }
-  const lastLine = await page.locator('.consent-note').evaluate((e) => {
-    const r = document.createRange(); r.selectNodeContents(e);
-    const rects = [...r.getClientRects()]; const bottom = Math.max(...rects.map((x) => x.bottom));
-    return rects.filter((x) => Math.abs(x.bottom - bottom) < 2).reduce((w, x) => w + x.width, 0);
-  });
-  assert.ok(lastLine > 90, `consent note's last line is one short word (${lastLine}px)`);
   step('/ paints without Firebase: new hero, two upcoming cards with the open chat button, live card, email form last');
 
   ({ page, res } = await open('2026-12-27'));
@@ -173,7 +170,7 @@ try {
   // Long after everything has ended: the email form is the one action, right under the hero.
   ({ page } = await open('2027-06-01'));
   assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('main > :not([hidden]):not(noscript)')].map((e) => e.id || e.className)), ['hero', 'empty', 'notify', 'ended']);
-  assert.equal(await page.textContent('#notify-title'), '다음 챌린지,열리면 알려드릴게요.');
+  assert.equal((await page.textContent('#notify-title')).replace(/\u00a0/g, ' '), '챌린지가 열리면 알려드릴게요.');
   assert.ok(await page.locator('#notify .btn').evaluate((e) => getComputedStyle(e).backgroundColor !== 'rgba(0, 0, 0, 0)')); // filled when it is the only action
   step('with nothing open, the email form moves up under the hero and its button is filled');
 
