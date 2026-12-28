@@ -142,7 +142,7 @@ async function showCodes() {
   try {
     const codes = (await getDocs(collection(db, 'challenges', key, 'codes'))).docs.map((d) => d.id);
     $('code-status').textContent = codes.length ? `지금 코드: ${codes.join(', ')}` : '아직 코드가 없어요. 누구나 체크인할 수 있는 상태예요.';
-    $('code-link').hidden = !codes.length;
+    $('code-link-row').hidden = !codes.length;
     if (codes.length) $('code-link').textContent = `${location.origin}/${category}/${slug}/?code=${codes[codes.length - 1]}`;
   } catch { $('code-status').textContent = '코드를 불러오지 못했어요.'; }
 }
@@ -159,6 +159,13 @@ async function loadSeasons() {
     showCodes();
   } catch { show('codes', false); }
 }
+$('code-copy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText($('code-link').textContent);
+    $('code-copy-text').textContent = '복사됐어요';
+  } catch { $('code-copy-text').textContent = '복사하지 못했어요'; }
+  setTimeout(() => { $('code-copy-text').textContent = '복사'; }, 2500);
+});
 $('code-season').addEventListener('change', showCodes);
 $('code-form').addEventListener('submit', async (e) => {
   e.preventDefault();

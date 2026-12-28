@@ -14,18 +14,18 @@
 <meta property="og:title" content="구독자 · 오늘도 했다">
 <meta property="og:description" content="오늘도 했다">
 <meta property="og:url" content="https://challenge.lihallc.com/admin/">
-<meta property="og:image" content="https://challenge.lihallc.com/assets/og.png?v=2d6d47af75">
+<meta property="og:image" content="https://challenge.lihallc.com/assets/og.png?v=3df3d1cd44">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/assets/icon.svg?v=2d6d47af75" type="image/svg+xml">
+<link rel="icon" href="/assets/icon.svg?v=3df3d1cd44" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="/assets/site.css?v=2d6d47af75">
-<script type="importmap">{"imports":{"/assets/admin.js":"/assets/admin.js?v=2d6d47af75","/assets/api.js":"/assets/api.js?v=2d6d47af75","/assets/app.js":"/assets/app.js?v=2d6d47af75","/assets/dates.js":"/assets/dates.js?v=2d6d47af75","/assets/firebase.js":"/assets/firebase.js?v=2d6d47af75","/assets/hub.js":"/assets/hub.js?v=2d6d47af75","/assets/notify-form.js":"/assets/notify-form.js?v=2d6d47af75","/assets/notify.js":"/assets/notify.js?v=2d6d47af75","/assets/seasons.js":"/assets/seasons.js?v=2d6d47af75","/assets/subscribers.js":"/assets/subscribers.js?v=2d6d47af75","/assets/unsubscribe.js":"/assets/unsubscribe.js?v=2d6d47af75","/config.js":"/config.js?v=2d6d47af75"}}</script>
-<script type="module" src="/assets/admin.js?v=2d6d47af75"></script>
+<link rel="stylesheet" href="/assets/site.css?v=3df3d1cd44">
+<script type="importmap">{"imports":{"/assets/admin.js":"/assets/admin.js?v=3df3d1cd44","/assets/api.js":"/assets/api.js?v=3df3d1cd44","/assets/app.js":"/assets/app.js?v=3df3d1cd44","/assets/dates.js":"/assets/dates.js?v=3df3d1cd44","/assets/firebase.js":"/assets/firebase.js?v=3df3d1cd44","/assets/hub.js":"/assets/hub.js?v=3df3d1cd44","/assets/notify-form.js":"/assets/notify-form.js?v=3df3d1cd44","/assets/notify.js":"/assets/notify.js?v=3df3d1cd44","/assets/seasons.js":"/assets/seasons.js?v=3df3d1cd44","/assets/subscribers.js":"/assets/subscribers.js?v=3df3d1cd44","/assets/unsubscribe.js":"/assets/unsubscribe.js?v=3df3d1cd44","/config.js":"/config.js?v=3df3d1cd44"}}</script>
+<script type="module" src="/assets/admin.js?v=3df3d1cd44"></script>
 </head>
 <body>
 <div class="wrap">
@@ -61,7 +61,13 @@
         <input id="code-value" type="text" placeholder="코드 (영문 소문자, 숫자 4~20자)" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="코드">
         <button type="submit" class="btn btn-ghost">코드 저장</button>
         <p class="consent-note" id="code-status" role="status"></p>
-        <p class="uid" id="code-link" hidden></p>
+        <div class="copy-row" id="code-link-row" hidden>
+          <p class="uid" id="code-link"></p>
+          <button type="button" class="copy-btn" id="code-copy" aria-label="링크 복사">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg>
+            <span id="code-copy-text">복사</span>
+          </button>
+        </div>
       </form>
     </section>
 

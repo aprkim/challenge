@@ -118,6 +118,10 @@ try {
   await p.click('#code-form button');
   await p.getByText('지금 코드: thanks2027').waitFor();
   assert.match(await p.textContent('#code-link'), /\/test\/t2\/\?code=thanks2027$/);
+  await p.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await p.click('#code-copy');
+  await p.getByText('복사됐어요').waitFor();
+  assert.match(await p.evaluate(() => navigator.clipboard.readText()), /\/test\/t2\/\?code=thanks2027$/);
   const DOCS = 'http://localhost:8085/v1/projects/demo-challenge/databases/(default)/documents/challenges/test-t2';
   assert.equal((await fetch(`${DOCS}/gate/on`, { headers: owner })).status, 200);
   assert.equal((await fetch(`${DOCS}/codes/thanks2027`, { headers: owner })).status, 200);
