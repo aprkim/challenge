@@ -68,7 +68,7 @@ async function load() {
     if (!res.ok) throw new Error(res.status);
     const g = groupSeasons(await res.json(), today);
     fill('live', g.live, today, '체크인하러 가기');
-    fill('upcoming', g.upcoming, today, '자세히 보기');
+    fill('upcoming', g.upcoming, today, '참여하기');
     fill('ended', g.ended, today, '결과 보기');
     $('empty').hidden = g.live.length + g.upcoming.length > 0;
     $('error').hidden = true;

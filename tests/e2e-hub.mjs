@@ -51,6 +51,8 @@ try {
   assert.equal(await page.getAttribute('.wordmark', 'href'), 'https://aprkim.com');
   assert.equal(await page.textContent('.card h2'), '다음 챌린지,열리면 알려드릴게요.'); // broken after the comma on purpose
   assert.equal(await page.textContent('.card .card-note'), '챌린지 열릴 때만 메일을 보내요.');
+  // The page exists to collect emails: the form comes first, then what is opening, then what is running.
+  assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('main > section:not([hidden])')].map((e) => e.id || e.className)), ['hero', 'card', 'upcoming', 'live']);
   assert.equal(await page.locator('.site-header .site-name').count(), 0); // the h1 already says it
   assert.equal(await page.getAttribute('.site-footer a >> nth=0', 'href'), '/unsubscribe/');
   // Nothing on the hub wraps: each of these sits on one line at 375px.
@@ -65,7 +67,7 @@ try {
   assert.equal(await page.locator('.together b').count(), 0);
   assert.equal(await page.locator('.avatar').count(), 0);
   const heightWithout = await live.evaluate((e) => e.getBoundingClientRect().height);
-  assert.match(await page.locator('#upcoming .season').innerText(), /영어\s+5일 뒤에 시작해요\s+영어 감사일기 챌린지\s+1월 1일 ~ 1월 14일 · 매일 · 목표 14회\s+자세히 보기$/);
+  assert.match(await page.locator('#upcoming .season').innerText(), /영어\s+5일 뒤에 시작해요\s+영어 감사일기 챌린지\s+1월 1일 ~ 1월 14일 · 매일 · 목표 14회\s+참여하기$/);
   assert.equal(await page.getAttribute('#upcoming a.season', 'href'), '/english/1/'); // protected by a join code, so it can be linked
   assert.ok(await page.locator('#ended').isHidden());
   step('/ paints without Firebase: hero, season 3 in progress, only the "카톡방" line in the row');
