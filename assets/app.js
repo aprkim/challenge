@@ -1,5 +1,10 @@
 import * as api from './api.js';
-import { buildCalendar, countIn, pickCurrent, progress, todayLocal } from './dates.js';
+import { buildCalendar, countIn, pickCurrent, progress, todayLocal as realToday } from './dates.js';
+
+// Preview: before a season starts, its own link with ?preview=1 shows it as it will be on its
+// first day, on that device only. It does nothing once the season has started.
+let previewDate = null;
+const todayLocal = () => previewDate || realToday();
 import { monthDay } from './dates.js';
 import { categoryLabel, chatOpen, chatUrl, koDate, koRange, metaLine, seasonNote, seasonState, seasonWeeks } from './seasons.js';
 import { STRINGS } from './strings.js';
@@ -507,6 +512,13 @@ async function boot() {
     if (!challenge) { state.view = 'notfound'; render(); return; }
     state.challenge = challenge;
     state.lang = challenge.lang === 'en' ? 'en' : 'ko';
+    if (new URLSearchParams(location.search).get('preview') === '1' && realToday() < challenge.start_date) {
+      previewDate = challenge.start_date;
+      const note = document.createElement('div');
+      note.className = 'preview-note';
+      note.textContent = `미리 보기 · ${koDate(previewDate)}로 보는 중이에요`;
+      document.body.prepend(note);
+    }
     const today = todayLocal();
     // What the results screen points to next: the same category's next season if there is one,
     // otherwise whatever is open or opens soonest.

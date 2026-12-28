@@ -56,6 +56,13 @@ try {
   assert.ok(Math.abs(bw - fw) < 1, 'button is full width');
   assert.equal(await a.locator('.pills, .names, .name-btn, .footnote, button:disabled, .nav, .calendar').count(), 0);
   await shot(a, 'pre-1-none-light');
+  // ?preview=1 before the start shows the first day's check-in screens on this device only.
+  const pv = await phone('2026-12-28');
+  await pv.goto(URL4 + '?preview=1');
+  await pv.getByText('미리 보기 · 1월 11일로 보는 중이에요').waitFor();
+  await pv.getByText('처음이라면 닉네임을 등록해 주세요').waitFor();
+  assert.equal(await pv.getByText('출석부에 닉네임을 올려 주세요').count(), 0);
+  await pv.context().close();
   step('pre-start with nobody registered: header, one card, one full-width 등록하기');
 
   for (const [i, n] of ['하늘이', 'Ella', '십파운드'].entries()) await person('exercise-4', n, `2026-12-2${i}T00:00:00Z`);

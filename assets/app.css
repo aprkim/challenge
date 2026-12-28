@@ -159,3 +159,6 @@ body.has-nav .wrap { padding-bottom: calc(var(--nav-h) + 20px + env(safe-area-in
   .ring .bar, .progress-card { transition: none; }
   .spinner { animation-duration: 2s; }
 }
+
+/* ?preview=1 before a season starts. */
+.preview-note { padding: 8px 16px; background: var(--accent-soft); color: var(--accent); font-size: var(--fs-xs); font-weight: 600; text-align: center; }

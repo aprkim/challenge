@@ -36,29 +36,5 @@
     "weekly_target": 4,
     "open_chat_url": "https://open.kakao.com/o/gJPOtxxi",
     "chat_opens": "2027-01-02"
-  },
-  {
-    "category": "exercise",
-    "slug": "test",
-    "community_label": "오늘도 했다",
-    "title": "테스트 챌린지",
-    "start_date": "2026-11-10",
-    "end_date": "2026-12-31",
-    "bonus_date": "2027-01-01",
-    "goal": 24,
-    "weekly_target": 4,
-    "hidden": true
-  },
-  {
-    "category": "exercise",
-    "slug": "codetest",
-    "community_label": "오늘도 했다",
-    "title": "코드 테스트 챌린지",
-    "start_date": "2026-12-20",
-    "end_date": "2027-01-31",
-    "goal": 8,
-    "weekly_target": 4,
-    "hidden": true,
-    "protected": true
   }
 ]
