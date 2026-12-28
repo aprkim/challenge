@@ -60,9 +60,9 @@ try {
   assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('main > :not([hidden]):not(noscript)')].map((e) => e.id || e.className)), ['hero', 'steps', 'upcoming', 'live', 'notify']);
 
   const up = page.locator('#upcoming .season');
-  assert.equal(await up.count(), 2); // English on Jan 1, exercise season 4 on Jan 4; hidden seasons are not listed
+  assert.equal(await up.count(), 2); // English on Jan 1, exercise season 4 on Jan 11; hidden seasons are not listed
   assert.match(await up.first().innerText(), /영어\s+5일 뒤에 시작해요\s+영어로 쓰는 감사일기\s+1월 1일 ~ 1월 14일 · 매일 · 목표 14회\s+참여하기$/);
-  assert.match(await up.nth(1).innerText(), /운동\s+8일 뒤에 시작해요\s+.+\s+1월 4일 ~ 2월 14일 · 주 4회 · 목표 24회\s+참여하기$/);
+  assert.match(await up.nth(1).innerText(), /운동\s+15일 뒤에 시작해요\s+.+\s+1월 11일 ~ 2월 21일 · 주 4회 · 목표 24회\s+참여하기$/);
   assert.equal(await page.getAttribute('#upcoming a.season >> nth=0', 'href'), '/english/1/');
   assert.equal(await page.getAttribute('#upcoming a.season >> nth=1', 'href'), '/exercise/4/');
   const purple = await page.evaluate(() => getComputedStyle(document.querySelector('#live .season')).borderColor);

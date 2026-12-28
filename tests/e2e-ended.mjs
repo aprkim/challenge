@@ -112,7 +112,7 @@ try {
   // It points to the next season of the same category, not to the English season already running.
   assert.equal(await jan2.textContent('.next-label'), '다음 시즌');
   assert.equal(await jan2.textContent('.next-card h2'), JSON.parse(readFileSync(new URL('../challenges.json', import.meta.url))).find((c) => c.category === 'exercise' && c.slug === '4').title);
-  assert.equal(await jan2.textContent('.next-date'), '1월 4일에 시작해요');
+  assert.equal(await jan2.textContent('.next-date'), '1월 11일에 시작해요');
   assert.equal(await jan2.getAttribute('.next-card input[name=email]', 'placeholder'), '이메일 주소');
   assert.equal(await jan2.locator('.section-title').count(), 0); // nobody reached 24, so no finishers section
   assert.ok(!(await jan2.locator('main').innerText()).includes('달성한 사람이 없어요'));
