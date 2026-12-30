@@ -14,20 +14,20 @@
 <meta property="og:title" content="구독자 · 오늘도 했다">
 <meta property="og:description" content="오늘도 했다">
 <meta property="og:url" content="https://challenge.lihallc.com/admin/">
-<meta property="og:image" content="https://challenge.lihallc.com/assets/og.png?v=153a597ddc">
+<meta property="og:image" content="https://challenge.lihallc.com/assets/og.png?v=e1cb2b6e93">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
-<link rel="icon" href="/assets/icon.svg?v=153a597ddc" type="image/svg+xml">
+<link rel="icon" href="/assets/icon.svg?v=e1cb2b6e93" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="/assets/site.css?v=153a597ddc">
-<script type="importmap">{"imports":{"/assets/admin.js":"/assets/admin.js?v=153a597ddc","/assets/api.js":"/assets/api.js?v=153a597ddc","/assets/app.js":"/assets/app.js?v=153a597ddc","/assets/dates.js":"/assets/dates.js?v=153a597ddc","/assets/firebase.js":"/assets/firebase.js?v=153a597ddc","/assets/hub.js":"/assets/hub.js?v=153a597ddc","/assets/notify-form.js":"/assets/notify-form.js?v=153a597ddc","/assets/notify.js":"/assets/notify.js?v=153a597ddc","/assets/seasons.js":"/assets/seasons.js?v=153a597ddc","/assets/strings.js":"/assets/strings.js?v=153a597ddc","/assets/subscribers.js":"/assets/subscribers.js?v=153a597ddc","/assets/unsubscribe.js":"/assets/unsubscribe.js?v=153a597ddc","/config.js":"/config.js?v=153a597ddc"}}</script>
-<script type="module" src="/assets/admin.js?v=153a597ddc"></script>
+<link rel="stylesheet" href="/assets/site.css?v=e1cb2b6e93">
+<script type="importmap">{"imports":{"/assets/admin.js":"/assets/admin.js?v=e1cb2b6e93","/assets/api.js":"/assets/api.js?v=e1cb2b6e93","/assets/app.js":"/assets/app.js?v=e1cb2b6e93","/assets/dates.js":"/assets/dates.js?v=e1cb2b6e93","/assets/firebase.js":"/assets/firebase.js?v=e1cb2b6e93","/assets/hub.js":"/assets/hub.js?v=e1cb2b6e93","/assets/notify-form.js":"/assets/notify-form.js?v=e1cb2b6e93","/assets/notify.js":"/assets/notify.js?v=e1cb2b6e93","/assets/seasons.js":"/assets/seasons.js?v=e1cb2b6e93","/assets/strings.js":"/assets/strings.js?v=e1cb2b6e93","/assets/subscribers.js":"/assets/subscribers.js?v=e1cb2b6e93","/assets/unsubscribe.js":"/assets/unsubscribe.js?v=e1cb2b6e93","/config.js":"/config.js?v=e1cb2b6e93"}}</script>
+<script type="module" src="/assets/admin.js?v=e1cb2b6e93"></script>
 </head>
 <body>
 <div class="wrap">
@@ -53,6 +53,12 @@
         <button type="button" class="btn btn-ghost" id="csv">CSV 받기</button>
       </div>
       <ul class="subs" id="rows"></ul>
+    </section>
+
+    <section id="sheets" class="card" hidden>
+      <h2>출석부</h2>
+      <p>시즌마다 닉네임을 등록한 사람이에요.</p>
+      <ul class="subs" id="sheet-rows"></ul>
     </section>
 
     <section id="codes" class="card" hidden>

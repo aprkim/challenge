@@ -105,7 +105,7 @@ async function load(user) {
 onAuthStateChanged(auth, (user) => {
   if (user) return load(user);
   people = [];
-  for (const id of ['list', 'denied', 'signout', 'codes', 'reset', 'rename']) show(id, false);
+  for (const id of ['list', 'denied', 'signout', 'codes', 'reset', 'rename', 'sheets']) show(id, false);
   show('signin', true);
   $('status').textContent = 'April만 볼 수 있는 페이지예요.';
 });
@@ -168,6 +168,7 @@ async function loadSeasons() {
     const all = await (await fetch('/challenges.json', { cache: 'no-store' })).json();
     loadReset(all);
     loadRename(all);
+    loadSheets(all);
     const d = new Date();
     const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     const list = all.filter((c) => (c.bonus_date || c.end_date) >= today); // not ended
@@ -199,6 +200,25 @@ async function showReset() {
 // Rename a participant. Their row's id is the lowercased nickname and the rules let nobody rename,
 // so the owner makes the new row, moves the check-ins over one by one (the rules allow one added
 // date per write), and deletes the old row only after the new one holds every date.
+// How many nicknames are on each season's sheet (seasons that have not ended), newest sign-up last.
+async function loadSheets(all) {
+  const d = new Date();
+  const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const list = all.filter((c) => (c.bonus_date || c.end_date) >= today);
+  show('sheets', list.length > 0);
+  const rows = await Promise.all(list.map(async (c) => {
+    const li = el('li');
+    const title = `${LABELS[c.category] || c.category} · ${c.title}`;
+    try {
+      const docs = (await getDocs(collection(db, 'challenges', `${c.category}-${c.slug}`, 'participants'))).docs
+        .sort((a, b) => (a.data().createdAt?.toMillis?.() || 0) - (b.data().createdAt?.toMillis?.() || 0));
+      li.append(el('div', 'email', `${title}: ${docs.length}명`), el('div', 'meta', docs.map((x) => x.data().name).join(', ') || '아직 없어요'));
+    } catch { li.append(el('div', 'email', title), el('div', 'meta', '불러오지 못했어요.')); }
+    return li;
+  }));
+  $('sheet-rows').replaceChildren(...rows);
+}
+
 let renamePeople = [];
 async function showRename(message) {
   const key = $('rename-season').value;

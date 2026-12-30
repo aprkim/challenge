@@ -163,6 +163,13 @@ try {
   assert.equal(await sheet('test-t3'), 0);
   assert.equal(await sheet('test-t1'), 1); // other seasons are untouched
   assert.ok(await p.locator('#reset-go').isDisabled());
+  // The sheet counts: one line per season that has not ended.
+  await p.reload();
+  await p.locator('#sheet-rows li').first().waitFor();
+  const lines = await p.locator('#sheet-rows li').allInnerTexts();
+  assert.ok(lines.some((t) => /^test · 테스트 챌린지: 1명\s+real$/.test(t)), lines.join(' | '));
+  step('owner sees how many nicknames are on each open season');
+
   // Rename: check-ins move to the new nickname and the old one is gone.
   const sheetOf = (key) => fetch(`http://localhost:8085/v1/projects/demo-challenge/databases/(default)/documents/challenges/${key}/participants`, { headers: owner }).then((r) => r.json())
     .then((j) => Object.fromEntries((j.documents || []).map((d) => [d.name.split('/').pop(), [d.fields.name.stringValue, (d.fields.dates.arrayValue.values || []).map((v) => v.stringValue).sort().join(',')]])));
